@@ -2,6 +2,14 @@
 
 **Send a video. Get an answer.** Loop records your screen or camera like Loom does, but a video with a question stays open until people reply.
 
+**Live app:** https://loop-ashen-nine.vercel.app
+
+![Loop's home page: an open ring with a question waiting in the middle](docs/home.jpg)
+
+## Why it exists
+
+Sending a video is easy. Finding out whether anyone watched it, and what they decided, is not. So in Loop the question, the answer and the decision live inside the video, and the loop closes only when someone writes the outcome down.
+
 ## What it does
 
 - **Questions inside the video.** Pin one to a moment: approve, pick one, or write back. Playback pauses there. You see who answered, then close the loop with a decision every viewer can read.
@@ -26,6 +34,18 @@
 
 `server/access.ts` holds the permission rules, `server/api.ts` the API, `lib/recorder.ts` and `lib/uploader.ts` the recording, `lib/edit.ts` the permanent edits.
 
+## Project layout
+
+| Folder | What is in it |
+|---|---|
+| `app/` | Pages and the API entry point |
+| `components/` | Recorder, player, library and sharing screens |
+| `lib/` | Recording, upload, crash recovery and permanent edits, all in the browser |
+| `server/` | Permissions, API, sign-in, database and storage |
+| `db/` | Database schema |
+| `tests/` | Permission, browser, feature and stalled-video tests |
+| `scripts/` | Local setup, migration and deployment |
+
 ## Run it
 
 ```
@@ -34,7 +54,21 @@ cp .env.example .env.local     # locally: DATABASE_URL=postgres://postgres:postg
 ./scripts/restart-local.sh     # starts a local database, builds, and opens port 3000
 ```
 
-Tests: `node --env-file=.env.local tests/access.mjs` (tries to break the permissions), `node tests/e2e.mjs` (the whole journey, including a crash), `node tests/features.mjs`, and `node tests/stall.mjs` (the video request hangs).
+## Tests
+
+With the app running locally:
+
+```
+npm run typecheck
+node --env-file=.env.local tests/access.mjs   # tries to break the permissions
+node tests/e2e.mjs                            # the whole journey, including a crash
+node tests/features.mjs                       # each feature on its own
+node tests/stall.mjs                          # a video request that hangs
+```
+
+## Next
+
+Reminders for people who have not answered, AI summaries of the answers, and a Slack message when a loop closes.
 
 ## Known limits
 
@@ -43,4 +77,6 @@ Tests: `node --env-file=.env.local tests/access.mjs` (tries to break the permiss
 - A cover drawn late is erased from the stored video before anyone can open it, but those seconds had already been uploaded to private storage. Guests answering a video request get live covers only, without the 5-second erase.
 - Each person can store 250 MB. Recording needs a current Chrome or Edge on a computer; other browsers are untested.
 
-The session logs in `.claude-logs/` show how this was built with Claude Code.
+## Built with Claude Code
+
+I directed the product and built it with Claude Code. `.claude-logs/` holds the session log for the main build, with passwords, keys, email addresses and private messages removed.
