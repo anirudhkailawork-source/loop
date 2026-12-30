@@ -34,7 +34,7 @@ cp .env.example .env.local     # locally: DATABASE_URL=postgres://postgres:postg
 ./scripts/restart-local.sh     # starts a local database, builds, and opens port 3000
 ```
 
-Tests: `node --env-file=.env.local tests/access.mjs` (tries to break the permissions), `node tests/e2e.mjs` (the whole journey, including a crash) and `node tests/features.mjs`.
+Tests: `node --env-file=.env.local tests/access.mjs` (tries to break the permissions), `node tests/e2e.mjs` (the whole journey, including a crash), `node tests/features.mjs`, and `node tests/stall.mjs` (the video request hangs).
 
 ## Known limits
 
