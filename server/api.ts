@@ -253,7 +253,7 @@ const R: [string, RegExp, Handler][] = [
     /^auth\/signup$/,
     async c => {
       const b = await body(c, credentials.extend({ name: text(60) }));
-      await limit(`signup:${ip(c)}`, local ? 1000 : 8, 3600);
+      await limit(`signup:${ip(c)}`, local ? 1000 : 40, 3600); // a whole office can share one address
       const pw = await hashPassword(b.password);
       const u = await sql.begin(async tx => {
         const [u] =
