@@ -3,13 +3,12 @@ import { useState } from 'react';
 import { call } from '@/lib/call';
 import { Copy, Dialog, useAct } from '../bits';
 
-export type FormName = 'ask' | 'folder' | 'name' | 'space' | 'password';
+export type FormName = 'ask' | 'folder' | 'name' | 'space';
 const TITLES: Record<FormName, string> = {
   ask: 'Ask for a video',
   folder: 'New folder',
   name: 'Rename workspace',
   space: 'New workspace',
-  password: 'Change password',
 };
 
 /** The small forms behind the library's buttons. */
@@ -48,7 +47,6 @@ export function Forms({
     }
     if (name === 'folder') await call(`${base}/folders`, 'POST', f);
     if (name === 'name') await call(base, 'PATCH', f);
-    if (name === 'password') await call('auth/password', 'POST', f);
     close();
     await onDone();
   };
@@ -82,19 +80,6 @@ export function Forms({
                 More detail (optional)
                 <textarea name="message" maxLength={1000} />
               </label>
-            </>
-          )}
-          {name === 'password' && (
-            <>
-              <label className="f">
-                Current password
-                <input name="current" type="password" required autoComplete="current-password" />
-              </label>
-              <label className="f">
-                New password
-                <input name="next" type="password" required minLength={10} autoComplete="new-password" />
-              </label>
-              <p className="small dim">This signs you out everywhere else.</p>
             </>
           )}
           {(name === 'folder' || name === 'name' || name === 'space') && (

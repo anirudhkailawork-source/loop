@@ -310,6 +310,40 @@ const R: [string, RegExp, Handler][] = [
       await startSession(u.id);
     },
   ],
+  [
+    'PATCH',
+    /^account$/,
+    async c => {
+      const u = await me(),
+        b = await body(c, z.object({ name: text(60) }));
+      await sql`update loop.users set name=${b.name} where id=${u.id}`;
+    },
+  ],
+  [
+    'DELETE',
+    /^account$/,
+    async c => {
+      const u = await me(),
+        b = await body(c, z.object({ password: z.string().max(200) }));
+      await limit(`pw:${u.id}`, 8, 900);
+      const [r] = await sql`select password from loop.users where id=${u.id}`;
+      if (!(await checkPassword(b.password, r?.password))) throw new Fail(401, 'Your password is wrong');
+      await sql.begin(async tx => {
+        // Locked first, so nobody can join a workspace while it is being removed.
+        await tx`select id from loop.workspaces where owner_id=${u.id} for update`;
+        const [others] =
+          await tx`select w.name from loop.workspaces w join loop.members m on m.workspace_id=w.id where w.owner_id=${u.id} and m.user_id<>${u.id} limit 1`;
+        if (others) throw new Fail(409, `Other people still use ${others.name}. Remove them from it first, then delete your account.`);
+        for (const a of await tx`select s.id,s.video_id from loop.assets s join loop.videos v on v.id=s.video_id join loop.workspaces w on w.id=v.workspace_id where v.owner_id=${u.id} or w.owner_id=${u.id}`) {
+          await tx`insert into loop.trash(path) values(${`${posterPath(a.video_id)}-${a.id}`}) on conflict do nothing`;
+          await trashAsset(tx, a.id);
+        }
+        await tx`delete from loop.users where id=${u.id}`;
+      });
+      await endSession();
+      await emptyTrash().catch(e => console.error('trash', e));
+    },
+  ],
   // ---- workspaces
   ['GET', /^workspaces\/([^/]+)$/, async c => library(c.p[0], await me())],
   [

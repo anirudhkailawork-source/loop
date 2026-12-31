@@ -49,7 +49,7 @@ There is one object in the product: the picture. You name a recording on it, rec
 | `lib/` | Recording, upload, crash recovery and permanent edits, all in the browser |
 | `server/` | Permissions, API, sign-in, database and storage |
 | `db/` | Database schema |
-| `tests/` | Permission, browser, feature and stalled-video tests |
+| `tests/` | Permission, account, browser, feature and stalled-video tests |
 | `scripts/` | Local setup, migration and deployment |
 
 ## Run it
@@ -70,6 +70,7 @@ node --env-file=.env.local tests/access.mjs   # tries to break the permissions
 node tests/e2e.mjs                            # the whole journey, including a crash
 node tests/features.mjs                       # each feature on its own
 node tests/stall.mjs                          # a video request that hangs
+node tests/account.mjs                        # sign up, settings, deleting an account
 ```
 
 ## Next

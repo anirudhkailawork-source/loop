@@ -3,6 +3,7 @@ import './watch.css';
 import './studio.css';
 import './library.css';
 import './landing.css';
+import './page.css';
 import type { Metadata, Viewport } from 'next';
 import { Archivo, Hanken_Grotesk } from 'next/font/google';
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--archivo' });

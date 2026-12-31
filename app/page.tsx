@@ -23,7 +23,7 @@ export default async function Page() {
                   Sign in
                 </Link>
                 <Link className="btn" href="/signup">
-                  Get started
+                  Sign up
                 </Link>
               </>
             )}
@@ -58,6 +58,16 @@ export default async function Page() {
           <Ic n="rec" />
           Record your first video
         </Link>
+        <nav className="fine" aria-label="More">
+          {!user && (
+            <>
+              <Link href="/signup">Sign up</Link>
+              <Link href="/login">Sign in</Link>
+            </>
+          )}
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+        </nav>
       </footer>
     </div>
   );

@@ -31,7 +31,7 @@ export function Account({ mode, next }: { mode: 'login' | 'signup'; next: string
         });
       }}
     >
-      <h1>{up ? 'Start a loop' : 'Welcome back'}</h1>
+      <h1>{up ? 'Create your account' : 'Welcome back'}</h1>
       {up && (
         <label className="f">
           Your name
@@ -53,12 +53,17 @@ export function Account({ mode, next }: { mode: 'login' | 'signup'; next: string
         </p>
       )}
       <button className="btn rec" disabled={busy}>
-        {busy ? 'One moment…' : up ? 'Create account' : 'Sign in'}
+        {busy ? 'One moment…' : up ? 'Sign up' : 'Sign in'}
       </button>
       <p className="small dim">
         {up ? 'Already have an account?' : 'New to Loop?'}{' '}
-        <Link href={`${up ? '/login' : '/signup'}${q}`}>{up ? 'Sign in' : 'Create an account'}</Link>
+        <Link href={`${up ? '/login' : '/signup'}${q}`}>{up ? 'Sign in' : 'Sign up'}</Link>
       </p>
+      {up && (
+        <p className="small dim">
+          By signing up you agree to the <Link href="/terms">terms</Link>. Here is <Link href="/privacy">how we treat your data</Link>.
+        </p>
+      )}
     </form>
   );
 }

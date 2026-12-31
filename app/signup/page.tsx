@@ -1,6 +1,6 @@
 import { Account, Gate } from '@/components/forms';
 const safe = (n?: string) => (n && /^\/(?![\/\\])[\w\-\/?=&.]*$/.test(n) ? n : '/home');
-export const metadata = { title: 'Create account' };
+export const metadata = { title: 'Sign up' };
 export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   return (
     <Gate

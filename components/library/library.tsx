@@ -124,7 +124,7 @@ export function Library({ first }: { first: any }) {
             {admin && <button onClick={() => setForm('name')}>Rename workspace</button>}
             <button onClick={() => setForm('space')}>New workspace</button>
             <button onClick={() => setForm('folder')}>New folder</button>
-            <button onClick={() => setForm('password')}>Change password</button>
+            <Link href="/account">Account settings</Link>
             <button
               onClick={() =>
                 act(async () => {
