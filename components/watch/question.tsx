@@ -4,8 +4,8 @@ import { call, clock } from '@/lib/call';
 import { useAct } from '../bits';
 import type { Ask, W } from './use-watch';
 
-/** The video has stopped: one question, large, over the paused picture. A choice sends itself. */
-export function Question({ ask, w, onDone }: { ask: Ask; w: W; onDone: (how: 'later' | 'done') => void }) {
+/** The video has stopped: one question, large, over the paused picture. A choice sends itself. Answers open once this visit is registered (`ready`), a moment after the page. */
+export function Question({ ask, w, ready, onDone }: { ask: Ask; w: W; ready: boolean; onDone: (how: 'later' | 'done') => void }) {
   const [body, setBody] = useState('');
   const [picked, setPicked] = useState('');
   const { busy, error, act } = useAct();
@@ -31,7 +31,14 @@ export function Question({ ask, w, onDone }: { ask: Ask; w: W; onDone: (how: 'la
         {options.length > 0 ? (
           <div className="ask-options">
             {options.map(o => (
-              <button type="button" key={o} className="ask-option" disabled={busy} data-picked={picked === o} onClick={() => void send(o)}>
+              <button
+                type="button"
+                key={o}
+                className="ask-option"
+                disabled={busy || !ready}
+                data-picked={picked === o}
+                onClick={() => void send(o)}
+              >
                 {o}
               </button>
             ))}
@@ -47,7 +54,7 @@ export function Question({ ask, w, onDone }: { ask: Ask; w: W; onDone: (how: 'la
               autoFocus
               onChange={e => setBody(e.target.value)}
             />
-            <button className="ask-option" disabled={busy || !body.trim()}>
+            <button className="ask-option" disabled={busy || !ready || !body.trim()}>
               Send
             </button>
           </div>

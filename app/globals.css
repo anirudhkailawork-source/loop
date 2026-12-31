@@ -4,9 +4,12 @@
   --line: #e4e1de;
   --paper: #faf9f8;
   --card: #fff;
-  --rec: #e3174f;
-  --deep: #a80d3b;
-  --blush: #ffe3ea;
+  --silk:
+    radial-gradient(60% 80% at 82% 4%, #f3cfd3 0, #f3cfd300 100%), radial-gradient(46% 70% at 100% 92%, #dcd3ea 0, #dcd3ea00 100%),
+    radial-gradient(60% 80% at 8% 100%, #f6e2d6 0, #f6e2d600 100%), #f3e9e9;
+  --rec: #b5475f;
+  --deep: #7a2c40;
+  --blush: #f1e3e5;
   --done: #0e7a55;
   --r: 16px;
   color-scheme: light;
@@ -74,7 +77,7 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 .err {
-  color: #b3132f;
+  color: #a23a3f;
   font-size: 14px;
 }
 .ok {
@@ -149,7 +152,7 @@ h3 {
   color: #fff;
 }
 .btn.rec:hover {
-  background: #d81a50;
+  background: #a03c53;
 }
 .btn.sm {
   min-height: 34px;
@@ -238,12 +241,12 @@ label.c {
   width: 25px;
   height: 25px;
 }
-/* the red world: one colour, light and grain */
+/* the large moments: pale silk, dark type, a little grain */
 .world {
   position: relative;
   isolation: isolate;
-  color: #fff;
-  background: radial-gradient(70% 62% at 56% 30%, #f9446f 0, #ee2558 34%, #e3174f 62%, #a30a37 100%);
+  color: var(--ink);
+  background: var(--silk);
 }
 .world:after {
   content: '';
@@ -258,7 +261,7 @@ label.c {
 }
 .world em {
   font-style: normal;
-  background: linear-gradient(180deg, #ffd9e2 10%, #ff93ad 100%);
+  background: linear-gradient(180deg, #c0566c 10%, #9c3f56 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -291,19 +294,13 @@ label.c {
 .world .btn:not(.plain, .glass, .ink, .rec) {
   color: var(--ink);
 }
-.world .btn.plain {
-  color: #fff;
-}
-.hero .btn.plain:hover {
-  background: #ffffff24;
-}
 .btn.glass {
-  background: #ffffff26;
-  border-color: #ffffff4d;
-  color: #fff;
+  background: #ffffff80;
+  border-color: #ffffffb3;
+  color: var(--ink);
 }
 .btn.glass:hover {
-  background: #ffffff40;
+  background: #ffffffcc;
 }
 .end {
   padding: clamp(56px, 9vw, 120px) clamp(16px, 4vw, 40px);
@@ -369,7 +366,7 @@ label.c {
   color: var(--ink);
   border-radius: 26px;
   padding: clamp(22px, 3vw, 34px);
-  box-shadow: 0 30px 80px -20px #5a051f99;
+  box-shadow: 0 30px 80px -20px #4a2a3440;
 }
 .sheet form,
 .sheet .box {

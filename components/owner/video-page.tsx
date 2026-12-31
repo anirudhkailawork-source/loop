@@ -93,7 +93,7 @@ export function VideoPage({ first, space, fresh }: { first: Data; space: string;
         </div>
       </header>
       <main>
-        <Player w={w} cover={!owner} canAnswer={!owner && !!view} overlay={overlay} />
+        <Player w={w} cover={!owner} canAnswer={!owner} registered={!!view} overlay={overlay} />
         <div className="below">
           <section>
             {owner ? (

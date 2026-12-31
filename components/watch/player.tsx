@@ -13,10 +13,10 @@ const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
 const BUBBLE_MS = 4500;
 const RETRY_AFTER = [5000, 8000, 12000, 15000];
 
-type Props = { w: W; canAnswer: boolean; cover?: boolean; overlay?: React.ReactNode };
+type Props = { w: W; canAnswer: boolean; registered?: boolean; cover?: boolean; overlay?: React.ReactNode };
 
 /** The video, its timeline and one line to speak. Comments surface over the picture when playback reaches them. */
-export function Player({ w, canAnswer, cover = true, overlay }: Props) {
+export function Player({ w, canAnswer, registered = true, cover = true, overlay }: Props) {
   const { data, video, q, id, refresh, gone } = w;
   const v = data.video;
   const length = Math.max(1, v.duration_ms as number);
@@ -202,7 +202,7 @@ export function Player({ w, canAnswer, cover = true, overlay }: Props) {
             <span>{line.text}</span>
           </p>
         )}
-        {ask && !gone && <Question key={ask.id} ask={ask} w={w} onDone={closeQuestion} />}
+        {ask && !gone && <Question key={ask.id} ask={ask} w={w} ready={registered} onDone={closeQuestion} />}
         {closing && !gone && (
           <LoopClosed
             onEnd={() => {

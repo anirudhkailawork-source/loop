@@ -1,6 +1,8 @@
 import type { StreamTargetChunk } from 'mediabunny';
 import { backup } from './backup';
 export type Upload = { asset: string; key: string };
+/** Long enough for a slow line, short enough that a stuck request is noticed. Every new try gets more time. */
+const patience = (bytes: number, attempt: number) => AbortSignal.timeout((8000 + bytes / 100) * (attempt + 1));
 const sleep = (n: number) => new Promise(r => setTimeout(r, n));
 /**
  * Sends a video in small pieces while it is still being made.
@@ -92,16 +94,17 @@ export class Uploader {
           const r = await fetch(`/api/assets/${this.up.asset}/parts/${i}?k=${this.up.key}`, {
             method: 'PUT',
             body: p.slice() as BodyInit,
-            signal: AbortSignal.timeout(90_000),
+            signal: patience(p.length, n),
           });
           status = r.status;
+          const reply = await r.json().catch(() => ({})); // read it, or the browser keeps the connection busy
           if (r.ok) {
             if (this.keep) void backup.drop(this.up.asset, i);
             this.pending -= p.length;
             this.report(false);
             return;
           }
-          msg = (await r.json().catch(() => ({}))).error || '';
+          msg = reply.error || '';
         } catch {
           /* offline: keep it and try again */
         }
@@ -129,10 +132,13 @@ export class Uploader {
     return this.sent;
   }
 }
+/** The still picture in the library is nice to have: it may never hold up a recording. */
 export async function sendPoster(up: Upload, poster: Blob | null) {
   if (!poster) return false;
   try {
-    return (await fetch(`/api/assets/${up.asset}/poster?k=${up.key}`, { method: 'PUT', body: poster })).ok;
+    const r = await fetch(`/api/assets/${up.asset}/poster?k=${up.key}`, { method: 'PUT', body: poster, signal: patience(poster.size, 0) });
+    await r.arrayBuffer();
+    return r.ok;
   } catch {
     return false;
   }

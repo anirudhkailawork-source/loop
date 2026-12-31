@@ -22,7 +22,7 @@ Sending a video is easy. Finding out whether anyone watched it, and what they de
 
 ## How it looks
 
-There is one object in the product: the picture. You name a recording on it, record on it, watch on it and answer on it. Large condensed type and red are kept for the moments that ask something of you. Everything else is quiet and light.
+There is one object in the product: the picture. You name a recording on it, record on it, watch on it and answer on it. Large condensed type is kept for the moments that ask something of you. Colours stay soft: pale silk behind, dark type on top, and one muted red for recording and for what still needs an answer.
 
 ## How it works
 

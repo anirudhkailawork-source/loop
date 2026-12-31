@@ -1,4 +1,4 @@
-const TONES = ['#ff6b8f', '#ffb199', '#ffd36e', '#9be3c3', '#9cc8ff', '#c9b1ff'];
+const TONES = ['#e3b5bd', '#e8c8b6', '#e6d5a8', '#bdd6c8', '#bccfe2', '#cfc4e2'];
 const toneOf = (name: string) => TONES[[...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % TONES.length];
 const initials = (name: string) =>
   name

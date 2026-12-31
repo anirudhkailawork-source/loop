@@ -30,10 +30,11 @@ export async function finishUpload(up: { asset: string; key: string }, body: unk
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(30_000),
+        signal: AbortSignal.timeout(12_000 * (n + 1)),
       });
+      const reply = await r.json().catch(() => ({}));
       if (r.ok) return;
-      throw new ApiError(r.status, (await r.json().catch(() => ({}))).error || 'Something went wrong. Please try again.');
+      throw new ApiError(r.status, reply.error || 'Something went wrong. Please try again.');
     } catch (e) {
       const status = e instanceof ApiError ? e.status : 0;
       if (n >= 5 || (status >= 400 && status < 500 && status !== 429))

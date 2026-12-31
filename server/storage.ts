@@ -9,17 +9,25 @@ const auth = () => ({ authorization: `Bearer ${process.env.SUPABASE_SERVICE_KEY}
 export const partPath = (asset: string, i: number) => `parts/${asset}/${i}`;
 export const posterPath = (video: string) => `posters/${video}`;
 
+/** A sleeping server can wake up holding a dead line to storage. Notice it soon and try once more on a new one; both reads and writes are safe to repeat. */
+async function steady(address: string, init: RequestInit) {
+  try {
+    return await fetch(address, { ...init, signal: AbortSignal.timeout(8_000) });
+  } catch {
+    return fetch(address, { ...init, signal: AbortSignal.timeout(20_000) });
+  }
+}
+
 export async function put(path: string, body: Uint8Array, type: string) {
   if (local) {
     const f = join(ROOT, path);
     await mkdir(dirname(f), { recursive: true });
     return writeFile(f, body);
   }
-  const r = await fetch(url(path), {
+  const r = await steady(url(path), {
     method: 'POST',
     headers: { ...auth(), 'content-type': type, 'x-upsert': 'true', 'cache-control': 'no-store' },
     body: body as BodyInit,
-    signal: AbortSignal.timeout(25_000),
   });
   if (!r.ok) throw new Error(`storage write failed: ${r.status}`);
 }
@@ -28,10 +36,9 @@ export async function get(path: string, from?: number, to?: number): Promise<Uin
     const b = await readFile(join(ROOT, path));
     return from === undefined ? b : b.subarray(from, to! + 1);
   }
-  const r = await fetch(url(path), {
+  const r = await steady(url(path), {
     headers: { ...auth(), ...(from === undefined ? {} : { range: `bytes=${from}-${to}` }) },
     cache: 'no-store',
-    signal: AbortSignal.timeout(25_000),
   });
   if (!r.ok) throw new Error(`storage read failed: ${r.status}`);
   const b = new Uint8Array(await r.arrayBuffer());
