@@ -1,0 +1,292 @@
+/* Recording: the same picture the video is later watched on. */
+.lobby {
+  display: grid;
+  align-content: end;
+  gap: clamp(14px, 2.6cqw, 30px);
+  padding: clamp(18px, 4cqw, 48px);
+}
+.lobby h1,
+.lobby textarea {
+  font-size: clamp(38px, 11.4cqw, 142px);
+  max-width: 9ch;
+  text-wrap: balance;
+}
+.lobby [data-long='true'] {
+  font-size: clamp(30px, 7cqw, 86px);
+  max-width: 16ch;
+}
+.lobby textarea {
+  min-height: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  resize: none;
+  field-sizing: content;
+  overflow: hidden;
+  outline: none;
+  caret-color: #fff;
+}
+.lobby textarea::placeholder {
+  color: #fff;
+  opacity: 1;
+}
+.lobby textarea:focus::placeholder {
+  opacity: 0.82;
+}
+.lobby-from {
+  font-weight: 600;
+}
+.lobby-more {
+  max-width: 60ch;
+  white-space: pre-wrap;
+  font-size: 18px;
+}
+.lobby-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.lobby-go input {
+  width: 220px;
+  min-height: 56px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 99px;
+  color: var(--ink);
+}
+.studio .btn.large .dot {
+  width: 14px;
+  height: 14px;
+  margin-left: -4px;
+}
+.studio .btn.rec .dot {
+  background: #fff;
+}
+
+.studio .deck {
+  position: relative;
+  padding-top: 16px;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tool {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 17px 0 13px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: var(--lift);
+  font-weight: 550;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+.tool:active {
+  transform: scale(0.97);
+}
+.tool:hover {
+  background: var(--edge);
+}
+.tool[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.tool.switch[aria-pressed='false'] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #5a0a2424;
+  color: var(--soft);
+}
+.tool::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #ffc4d1;
+  transform-origin: bottom;
+  transform: scaleY(var(--level, 0));
+  transition: transform 0.2s;
+}
+.tool > * {
+  position: relative;
+}
+.round.solid.stop {
+  background: var(--rec);
+}
+.round.solid.stop:hover {
+  background: #c81244;
+}
+.studio .clock {
+  display: grid;
+  min-width: 132px;
+  font-size: 19px;
+  line-height: 1.15;
+}
+.studio .clock i {
+  font-size: 13px;
+}
+.pinned {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.pinned span {
+  padding: 6px 13px;
+  border-radius: 99px;
+  background: #fff;
+}
+.pinned b {
+  color: var(--rec);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.stage {
+  touch-action: none;
+}
+/* Square corners while drawing: a rounded one would not take a drag that starts in it. */
+.stage[data-drawing='true'] {
+  cursor: crosshair;
+  border-radius: 0;
+}
+.stage[data-drawing='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--rec);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.covered,
+.covering {
+  position: absolute;
+}
+.covering {
+  background: #0b0b0ccc;
+  outline: 2px solid var(--rec);
+}
+.covered .round {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  box-shadow: none;
+}
+.stage-hint {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  padding: 9px 18px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 550;
+  pointer-events: none;
+}
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #14040a99;
+  color: #fff;
+  font-size: min(52cqw, 46dvh);
+  animation: pop 0.8s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+.screen-saving {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  gap: 12px;
+  padding: clamp(18px, 4cqw, 48px);
+  font-size: 18px;
+}
+.screen-saving h1 {
+  font-size: clamp(38px, 11.4cqw, 142px);
+}
+
+.ask-sheet {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  z-index: 6;
+  width: min(520px, 100%);
+  padding: 22px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 24px 70px -20px #5a0a2459;
+  display: grid;
+  gap: 14px;
+  animation: rise 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.ask-sheet .btn {
+  box-shadow: none;
+}
+.ask-sheet .btn:not(.rec, .on, .plain) {
+  background: #fbf2f3;
+}
+.floating {
+  min-height: 0;
+  padding: 0 14px;
+  display: grid;
+  align-items: center;
+}
+.floating .deck {
+  padding: 0;
+}
+@media (max-width: 640px) {
+  .studio .deck {
+    flex-wrap: wrap;
+  }
+  .studio form .tools {
+    flex: 1;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .studio form .grow {
+    display: none;
+  }
+  .studio .tool {
+    padding: 0 11px 0 9px;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .studio .screen.lobby {
+    aspect-ratio: auto;
+    min-height: 58dvh;
+  }
+  .lobby-go > * {
+    width: 100%;
+  }
+}

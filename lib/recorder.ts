@@ -1,4 +1,12 @@
-import { CanvasSource, canEncodeAudio, getFirstEncodableVideoCodec, MediaStreamAudioTrackSource, Output, StreamTarget, WebMOutputFormat } from 'mediabunny';
+import {
+  CanvasSource,
+  canEncodeAudio,
+  getFirstEncodableVideoCodec,
+  MediaStreamAudioTrackSource,
+  Output,
+  StreamTarget,
+  WebMOutputFormat,
+} from 'mediabunny';
 import { sendPoster, Uploader, type Upload } from './uploader';
 import type { Cover } from './edit';
 
@@ -10,130 +18,418 @@ export const INK = '#14161B';
 
 /** Always holds the newest picture of a track. Reads frames directly where possible, because hidden tabs slow down video elements. */
 class Frames {
-  frame: VideoFrame | null = null; private video: HTMLVideoElement | null = null; private stopped = false;
+  frame: VideoFrame | null = null;
+  private video: HTMLVideoElement | null = null;
+  private stopped = false;
   constructor(readonly track: MediaStreamTrack) {
     const P = (window as any).MediaStreamTrackProcessor;
-    if (P) { const rd = new P({ track, maxBufferSize: 2 }).readable.getReader(); void (async () => { for (;;) { const { value, done } = await rd.read(); if (done) return; if (this.stopped) { value.close(); void rd.cancel(); return; } this.frame?.close(); this.frame = value; } })().catch(() => {}); }
-    else { this.video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, srcObject: new MediaStream([track]) }); void this.video.play().catch(() => {}); }
+    if (P) {
+      const rd = new P({ track, maxBufferSize: 2 }).readable.getReader();
+      void (async () => {
+        for (;;) {
+          const { value, done } = await rd.read();
+          if (done) return;
+          if (this.stopped) {
+            value.close();
+            void rd.cancel();
+            return;
+          }
+          this.frame?.close();
+          this.frame = value;
+        }
+      })().catch(() => {});
+    } else {
+      this.video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, srcObject: new MediaStream([track]) });
+      void this.video.play().catch(() => {});
+    }
   }
   get image(): { src: CanvasImageSource; w: number; h: number } | null {
     if (this.frame) return { src: this.frame, w: this.frame.displayWidth, h: this.frame.displayHeight };
     return this.video && this.video.videoWidth ? { src: this.video, w: this.video.videoWidth, h: this.video.videoHeight } : null;
   }
-  stop() { this.stopped = true; this.frame?.close(); this.frame = null; if (this.video) this.video.srcObject = null; this.track.stop(); }
+  stop() {
+    this.stopped = true;
+    this.frame?.close();
+    this.frame = null;
+    if (this.video) this.video.srcObject = null;
+    this.track.stop();
+  }
 }
 const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
 
 export class Recorder {
-  readonly canvas = document.createElement('canvas'); private ctx = this.canvas.getContext('2d', { alpha: false })!;
-  private screen: Frames | null = null; private cam: Frames | null = null; private streams: MediaStream[] = [];
-  private audio: AudioContext | null = null; private mic: GainNode | null = null; private meter: AnalyserNode | null = null; private mixed: MediaStreamTrack | null = null;
-  private ticker: Worker | null = null; private out: Output | null = null; private pic: CanvasSource | null = null; private snd: MediaStreamAudioTrackSource | null = null; private uploader: Uploader | null = null; private up: Upload | null = null;
-  private t0 = 0; private pausedAt = 0; private lost = 0; private lastT = -1; private busy = 0; private poster: Blob | null = null; private posterAsked = false; private failed: Error | null = null;
+  readonly canvas = document.createElement('canvas');
+  private ctx = this.canvas.getContext('2d', { alpha: false })!;
+  private screen: Frames | null = null;
+  private cam: Frames | null = null;
+  private streams: MediaStream[] = [];
+  private audio: AudioContext | null = null;
+  private mic: GainNode | null = null;
+  private meter: AnalyserNode | null = null;
+  private mixed: MediaStreamTrack | null = null;
+  private ticker: Worker | null = null;
+  private out: Output | null = null;
+  private pic: CanvasSource | null = null;
+  private snd: MediaStreamAudioTrackSource | null = null;
+  private uploader: Uploader | null = null;
+  private up: Upload | null = null;
+  private t0 = 0;
+  private pausedAt = 0;
+  private lost = 0;
+  private lastT = -1;
+  private busy = 0;
+  private poster: Blob | null = null;
+  private posterAsked = false;
+  private failed: Error | null = null;
   state: 'setup' | 'live' | 'paused' | 'done' = 'setup';
-  covers: Box[] = []; coverAll = false; bubble = { x: 0.88, y: 0.82, r: 0.13 }; showCamera = true; micOn = true;
-  readonly rewind: Cover[] = []; readonly asks: Ask[] = []; readonly chapters: { at_ms: number; title: string }[] = [];
+  covers: Box[] = [];
+  coverAll = false;
+  bubble = { x: 0.88, y: 0.82, r: 0.13 };
+  showCamera = true;
+  micOn = true;
+  readonly rewind: Cover[] = [];
+  readonly asks: Ask[] = [];
+  readonly chapters: { at_ms: number; title: string }[] = [];
   /** Stretches with nobody speaking, so viewers can skip them. */
-  readonly quiet: { at: number; end: number }[] = []; private hush = -1; private beat = 0;
-  onChange: () => void = () => {}; onEnded: () => void = () => {}; onUpload: (s: { pendingBytes: number; offline: boolean; error?: string }) => void = () => {};
+  readonly quiet: { at: number; end: number }[] = [];
+  private hush = -1;
+  private beat = 0;
+  onChange: () => void = () => {};
+  onEnded: () => void = () => {};
+  onUpload: (s: { pendingBytes: number; offline: boolean; error?: string }) => void = () => {};
   private constructor(readonly setup: Setup) {}
 
   static async open(s: Setup) {
     const r = new Recorder(s);
-    try { await r.connect(); return r; } catch (e) { r.dispose(); throw e; }
+    try {
+      await r.connect();
+      return r;
+    } catch (e) {
+      r.dispose();
+      throw e;
+    }
   }
   private async connect() {
-    const s = this.setup; let shown: MediaStream | null = null, own: MediaStream | null = null;
-    if (s.screen) { shown = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 24, height: { max: 2160 } }, audio: s.sound, systemAudio: 'include', surfaceSwitching: 'include', selfBrowserSurface: 'exclude' } as DisplayMediaStreamOptions); this.streams.push(shown); this.screen = new Frames(shown.getVideoTracks()[0]); shown.getVideoTracks()[0].addEventListener('ended', () => this.onEnded()); }
+    const s = this.setup;
+    let shown: MediaStream | null = null,
+      own: MediaStream | null = null;
+    if (s.screen) {
+      shown = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 24, height: { max: 2160 } },
+        audio: s.sound,
+        systemAudio: 'include',
+        surfaceSwitching: 'include',
+        selfBrowserSurface: 'exclude',
+      } as DisplayMediaStreamOptions);
+      this.streams.push(shown);
+      this.screen = new Frames(shown.getVideoTracks()[0]);
+      shown.getVideoTracks()[0].addEventListener('ended', () => this.onEnded());
+    }
     if (s.camera !== null || s.mic !== null) {
-      own = await navigator.mediaDevices.getUserMedia({ video: s.camera === null ? false : { deviceId: s.camera || undefined, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: 24 }, audio: s.mic === null ? false : { deviceId: s.mic || undefined, echoCancellation: true, noiseSuppression: true } });
-      this.streams.push(own); if (own.getVideoTracks()[0]) this.cam = new Frames(own.getVideoTracks()[0]);
+      own = await navigator.mediaDevices.getUserMedia({
+        video:
+          s.camera === null ? false : { deviceId: s.camera || undefined, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: 24 },
+        audio: s.mic === null ? false : { deviceId: s.mic || undefined, echoCancellation: true, noiseSuppression: true },
+      });
+      this.streams.push(own);
+      if (own.getVideoTracks()[0]) this.cam = new Frames(own.getVideoTracks()[0]);
     }
     if (!this.screen && !this.cam) throw new Error('Choose your screen, your camera, or both.');
     const voices = [shown?.getAudioTracks()[0], own?.getAudioTracks()[0]];
     if (voices.some(Boolean)) {
-      this.audio = new AudioContext({ sampleRate: 48000 }); await this.audio.resume(); const dest = this.audio.createMediaStreamDestination(); this.mixed = dest.stream.getAudioTracks()[0];
-      voices.forEach((t, i) => { if (!t) return; const g = this.audio!.createGain(); this.audio!.createMediaStreamSource(new MediaStream([t])).connect(g).connect(dest); if (i === 1) { this.mic = g; this.meter = this.audio!.createAnalyser(); this.meter.fftSize = 512; g.connect(this.meter); } });
+      this.audio = new AudioContext({ sampleRate: 48000 });
+      await this.audio.resume();
+      const dest = this.audio.createMediaStreamDestination();
+      this.mixed = dest.stream.getAudioTracks()[0];
+      voices.forEach((t, i) => {
+        if (!t) return;
+        const g = this.audio!.createGain();
+        this.audio!.createMediaStreamSource(new MediaStream([t]))
+          .connect(g)
+          .connect(dest);
+        if (i === 1) {
+          this.mic = g;
+          this.meter = this.audio!.createAnalyser();
+          this.meter.fftSize = 512;
+          g.connect(this.meter);
+        }
+      });
     }
-    const main = (this.screen ?? this.cam)!; for (let i = 0; i < 100 && !main.image; i++) await new Promise(r => setTimeout(r, 50));
-    const im = main.image; if (!im) throw new Error('No picture arrived from your screen or camera.');
-    const k = Math.min(1, s.height / im.h, 1920 / im.w); this.canvas.width = even(im.w * k); this.canvas.height = even(im.h * k);
-    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/24)'], { type: 'text/javascript' }))); w.onmessage = () => this.tick(); this.ticker = w; this.draw();
+    const main = (this.screen ?? this.cam)!;
+    for (let i = 0; i < 100 && !main.image; i++) await new Promise(r => setTimeout(r, 50));
+    const im = main.image;
+    if (!im) throw new Error('No picture arrived from your screen or camera.');
+    const k = Math.min(1, s.height / im.h, 1920 / im.w);
+    this.canvas.width = even(im.w * k);
+    this.canvas.height = even(im.h * k);
+    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/24)'], { type: 'text/javascript' })));
+    w.onmessage = () => this.tick();
+    this.ticker = w;
+    this.draw();
   }
-  get level() { if (!this.meter || !this.micOn) return 0; const b = new Uint8Array(this.meter.fftSize); this.meter.getByteTimeDomainData(b); return Math.min(1, Math.sqrt(b.reduce((n, v) => n + ((v - 128) / 128) ** 2, 0) / b.length) * 4); }
-  get hasMic() { return !!this.mic; } get hasCamera() { return !!this.cam && !!this.screen; }
-  get elapsed() { return this.state === 'setup' ? 0 : (this.state === 'paused' ? this.pausedAt : performance.now()) - this.t0 - this.lost; }
+  get level() {
+    if (!this.meter || !this.micOn) return 0;
+    const b = new Uint8Array(this.meter.fftSize);
+    this.meter.getByteTimeDomainData(b);
+    return Math.min(1, Math.sqrt(b.reduce((n, v) => n + ((v - 128) / 128) ** 2, 0) / b.length) * 4);
+  }
+  get hasMic() {
+    return !!this.mic;
+  }
+  get hasCamera() {
+    return !!this.cam && !!this.screen;
+  }
+  get elapsed() {
+    return this.state === 'setup' ? 0 : (this.state === 'paused' ? this.pausedAt : performance.now()) - this.t0 - this.lost;
+  }
 
   private draw() {
-    const { ctx, canvas: c } = this; ctx.fillStyle = INK; ctx.fillRect(0, 0, c.width, c.height);
+    const { ctx, canvas: c } = this;
+    ctx.fillStyle = INK;
+    ctx.fillRect(0, 0, c.width, c.height);
     if (this.coverAll) return;
     const main = (this.screen ?? this.cam)!.image;
-    if (main) { const k = Math.min(c.width / main.w, c.height / main.h), w = main.w * k, h = main.h * k; ctx.drawImage(main.src, (c.width - w) / 2, (c.height - h) / 2, w, h); }
+    if (main) {
+      const k = Math.min(c.width / main.w, c.height / main.h),
+        w = main.w * k,
+        h = main.h * k;
+      ctx.drawImage(main.src, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    }
     // Solid, never blurred: blurred text can sometimes be worked out again, a solid box cannot.
-    for (const b of this.covers) { ctx.fillStyle = INK; ctx.fillRect(Math.floor(b.x * c.width), Math.floor(b.y * c.height), Math.ceil(b.w * c.width), Math.ceil(b.h * c.height)); }
+    for (const b of this.covers) {
+      ctx.fillStyle = INK;
+      ctx.fillRect(Math.floor(b.x * c.width), Math.floor(b.y * c.height), Math.ceil(b.w * c.width), Math.ceil(b.h * c.height));
+    }
     const cam = this.screen && this.showCamera ? this.cam?.image : null;
     if (cam) {
-      const r = this.bubble.r * c.height, x = Math.min(c.width - r, Math.max(r, this.bubble.x * c.width)), y = Math.min(c.height - r, Math.max(r, this.bubble.y * c.height)), side = Math.min(cam.w, cam.h);
-      ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.drawImage(cam.src, (cam.w - side) / 2, (cam.h - side) / 2, side, side, -r, y - r, r * 2, r * 2); ctx.restore();
-      ctx.lineWidth = Math.max(2, r * 0.05); ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+      const r = this.bubble.r * c.height,
+        x = Math.min(c.width - r, Math.max(r, this.bubble.x * c.width)),
+        y = Math.min(c.height - r, Math.max(r, this.bubble.y * c.height)),
+        side = Math.min(cam.w, cam.h);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 7);
+      ctx.clip();
+      ctx.translate(x, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(cam.src, (cam.w - side) / 2, (cam.h - side) / 2, side, side, -r, y - r, r * 2, r * 2);
+      ctx.restore();
+      ctx.lineWidth = Math.max(2, r * 0.05);
+      ctx.strokeStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 7);
+      ctx.stroke();
     }
   }
   private tick() {
-    if (this.state === 'done') return; this.draw();
+    if (this.state === 'done') return;
+    this.draw();
     if (this.state !== 'live' || !this.pic || this.failed || this.busy > 3) return;
-    const t = this.elapsed / 1000; if (t <= this.lastT + 0.005) return; this.lastT = t; this.busy++;
-    this.pic.add(t, 1 / 24).catch(e => this.fail(e)).finally(() => { this.busy--; });
-    if (this.meter && ++this.beat % 6 === 0) { const now = Math.round(t * 1000); if (this.level < 0.02) { if (this.hush < 0) this.hush = now; } else this.endQuiet(now); }
-    if (!this.posterAsked && t > 1) { this.posterAsked = true; this.canvas.toBlob(b => { this.poster = b; }, 'image/jpeg', 0.8); }
+    const t = this.elapsed / 1000;
+    if (t <= this.lastT + 0.005) return;
+    this.lastT = t;
+    this.busy++;
+    this.pic
+      .add(t, 1 / 24)
+      .catch(e => this.fail(e))
+      .finally(() => {
+        this.busy--;
+      });
+    if (this.meter && ++this.beat % 6 === 0) {
+      const now = Math.round(t * 1000);
+      if (this.level < 0.02) {
+        if (this.hush < 0) this.hush = now;
+      } else this.endQuiet(now);
+    }
+    if (!this.posterAsked && t > 1) {
+      this.posterAsked = true;
+      this.canvas.toBlob(
+        b => {
+          this.poster = b;
+        },
+        'image/jpeg',
+        0.8,
+      );
+    }
   }
-  private endQuiet(now: number) { if (this.hush >= 0 && now - this.hush > 2000) this.quiet.push({ at: this.hush + 400, end: now - 400 }); this.hush = -1; }
-  private fail(e: unknown) { if (this.failed) return; this.failed = e instanceof Error ? e : new Error(String(e)); this.onUpload({ pendingBytes: 0, offline: false, error: this.failed.message }); }
+  private endQuiet(now: number) {
+    if (this.hush >= 0 && now - this.hush > 2000) this.quiet.push({ at: this.hush + 400, end: now - 400 });
+    this.hush = -1;
+  }
+  private fail(e: unknown) {
+    if (this.failed) return;
+    this.failed = e instanceof Error ? e : new Error(String(e));
+    this.onUpload({ pendingBytes: 0, offline: false, error: this.failed.message });
+  }
 
   async start(up: Upload) {
-    const { width, height } = this.canvas, bitrate = height > 800 ? 2_600_000 : 1_700_000;
-    const codec = await getFirstEncodableVideoCodec(['vp9', 'vp8'], { width, height, bitrate }); if (!codec) throw new Error('This browser cannot record video. Please use a current Chrome, Edge or Firefox.');
-    this.up = up; this.uploader = new Uploader(up, s => this.onUpload(s), 4000, true);
-    this.out = new Output({ format: new WebMOutputFormat({ minimumClusterDuration: 1 }), target: new StreamTarget(this.uploader.writable) });
-    this.pic = new CanvasSource(this.canvas, { codec, bitrate, keyFrameInterval: 2, latencyMode: 'realtime', contentHint: this.screen ? 'text' : 'motion' }); this.out.addVideoTrack(this.pic, { frameRate: 24 });
-    if (this.mixed && await canEncodeAudio('opus')) { this.snd = new MediaStreamAudioTrackSource(this.mixed as MediaStreamAudioTrack, { codec: 'opus', bitrate: 96_000 }); this.snd.errorPromise.catch(e => this.fail(e)); this.out.addAudioTrack(this.snd); }
-    await this.out.start(); this.t0 = performance.now(); this.lost = 0; this.state = 'live'; this.onChange();
+    const { width, height } = this.canvas,
+      bitrate = height > 800 ? 2_600_000 : 1_700_000;
+    const codec = await getFirstEncodableVideoCodec(['vp9', 'vp8'], { width, height, bitrate });
+    if (!codec) throw new Error('This browser cannot record video. Please use a current Chrome, Edge or Firefox.');
+    this.up = up;
+    this.uploader = new Uploader(up, s => this.onUpload(s), 4000, true);
+    this.out = new Output({
+      format: new WebMOutputFormat({ minimumClusterDuration: 1 }),
+      target: new StreamTarget(this.uploader.writable),
+    });
+    this.pic = new CanvasSource(this.canvas, {
+      codec,
+      bitrate,
+      keyFrameInterval: 2,
+      latencyMode: 'realtime',
+      contentHint: this.screen ? 'text' : 'motion',
+    });
+    this.out.addVideoTrack(this.pic, { frameRate: 24 });
+    if (this.mixed && (await canEncodeAudio('opus'))) {
+      this.snd = new MediaStreamAudioTrackSource(this.mixed as MediaStreamAudioTrack, { codec: 'opus', bitrate: 96_000 });
+      this.snd.errorPromise.catch(e => this.fail(e));
+      this.out.addAudioTrack(this.snd);
+    }
+    await this.out.start();
+    this.t0 = performance.now();
+    this.lost = 0;
+    this.state = 'live';
+    this.onChange();
   }
-  pause() { if (this.state !== 'live') return; this.pausedAt = performance.now(); this.state = 'paused'; this.snd?.pause(); this.onChange(); }
-  resume() { if (this.state !== 'paused') return; this.lost += performance.now() - this.pausedAt; this.state = 'live'; this.snd?.resume(); this.onChange(); }
-  setMic(on: boolean) { this.micOn = on; if (this.mic) this.mic.gain.value = on ? 1 : 0; this.onChange(); }
+  pause() {
+    if (this.state !== 'live') return;
+    this.pausedAt = performance.now();
+    this.state = 'paused';
+    this.snd?.pause();
+    this.onChange();
+  }
+  resume() {
+    if (this.state !== 'paused') return;
+    this.lost += performance.now() - this.pausedAt;
+    this.state = 'live';
+    this.snd?.resume();
+    this.onChange();
+  }
+  setMic(on: boolean) {
+    this.micOn = on;
+    if (this.mic) this.mic.gain.value = on ? 1 : 0;
+    this.onChange();
+  }
   /** Covers an area from now on. With `back`, the last few seconds are erased too, before anyone can open the video. */
   addCover(b: Omit<Box, 'id'>, back = 0) {
     this.covers = [...this.covers, { ...b, id: Date.now() + Math.random() }];
-    if (back && this.state !== 'setup') { const now = this.elapsed; this.rewind.push({ ...b, start: Math.max(0, now - back), end: now + 250 }); }
+    if (back && this.state !== 'setup') {
+      const now = this.elapsed;
+      this.rewind.push({ ...b, start: Math.max(0, now - back), end: now + 250 });
+    }
     this.onChange();
   }
-  setCoverAll(on: boolean, back = 0) { if (on && !this.coverAll && back && this.state !== 'setup') { const now = this.elapsed; this.rewind.push({ x: 0, y: 0, w: 1, h: 1, start: Math.max(0, now - back), end: now + 250 }); } this.coverAll = on; this.onChange(); }
-  removeCover(id: number) { this.covers = this.covers.filter(c => c.id !== id); this.onChange(); }
+  setCoverAll(on: boolean, back = 0) {
+    if (on && !this.coverAll && back && this.state !== 'setup') {
+      const now = this.elapsed;
+      this.rewind.push({ x: 0, y: 0, w: 1, h: 1, start: Math.max(0, now - back), end: now + 250 });
+    }
+    this.coverAll = on;
+    this.onChange();
+  }
+  removeCover(id: number) {
+    this.covers = this.covers.filter(c => c.id !== id);
+    this.onChange();
+  }
 
   /** Stops, and returns only when every byte is stored on the server. */
   async stop() {
     if (!this.out || !this.uploader || !this.up) throw new Error('Nothing was recorded');
-    const duration = Math.max(1, Math.round(this.elapsed)); this.endQuiet(duration); this.state = 'done'; this.onChange();
-    if (this.failed) { const e = this.failed; this.dispose(); throw e; }
-    const { width, height } = this.canvas; await this.out.finalize(); this.release();
-    const size = await this.uploader.finish(), poster = await sendPoster(this.up, this.poster);
+    const duration = Math.max(1, Math.round(this.elapsed));
+    this.endQuiet(duration);
+    this.state = 'done';
+    this.onChange();
+    if (this.failed) {
+      const e = this.failed;
+      this.dispose();
+      throw e;
+    }
+    const { width, height } = this.canvas;
+    await this.out.finalize();
+    this.release();
+    const size = await this.uploader.finish(),
+      poster = await sendPoster(this.up, this.poster);
     return { size, duration_ms: duration, width, height, poster, quiet: this.quiet.slice(0, 1000) };
   }
-  private release() { this.ticker?.terminate(); this.ticker = null; this.screen?.stop(); this.cam?.stop(); this.streams.forEach(s => s.getTracks().forEach(t => t.stop())); void this.audio?.close().catch(() => {}); this.audio = null; this.meter = null; }
-  dispose() { this.state = 'done'; if (this.out && (this.out.state === 'started' || this.out.state === 'pending')) void this.out.cancel().catch(() => {}); this.release(); }
+  private release() {
+    this.ticker?.terminate();
+    this.ticker = null;
+    this.screen?.stop();
+    this.cam?.stop();
+    this.streams.forEach(s => s.getTracks().forEach(t => t.stop()));
+    void this.audio?.close().catch(() => {});
+    this.audio = null;
+    this.meter = null;
+  }
+  dispose() {
+    this.state = 'done';
+    if (this.out && (this.out.state === 'started' || this.out.state === 'pending')) void this.out.cancel().catch(() => {});
+    this.release();
+  }
 }
 
 /** Optional live transcript. The browser's own speech service does the listening, so this is off unless the person turns it on. */
 export class Listener {
-  lines: Line[] = []; private rec: any = null; private on = false; private begun = 0;
-  static get available() { return typeof window !== 'undefined' && !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition); }
-  constructor(private now: () => number, private active: () => boolean, private changed: () => void) {}
-  start() {
-    const S = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition; if (!S) return; this.on = true;
-    const r = new S(); r.continuous = true; r.interimResults = true; r.lang = navigator.language || 'en-US'; let open = false;
-    r.onresult = (e: any) => { for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i]; if (!open) { open = true; this.begun = this.now(); } if (x.isFinal) { open = false; const text = x[0].transcript.trim(); if (text && this.active()) this.lines.push({ at: Math.max(0, Math.round(this.begun - 400)), end: Math.round(this.now()), text: text.slice(0, 600) }); this.changed(); } } };
-    r.onend = () => { if (this.on) setTimeout(() => { try { if (this.on) r.start(); } catch { /* already running */ } }, 250); };
-    r.onerror = (e: any) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') this.on = false; }; this.rec = r; r.start();
+  lines: Line[] = [];
+  private rec: any = null;
+  private on = false;
+  private begun = 0;
+  static get available() {
+    return typeof window !== 'undefined' && !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
   }
-  stop() { this.on = false; try { this.rec?.stop(); } catch { /* not running */ } }
+  constructor(
+    private now: () => number,
+    private active: () => boolean,
+    private changed: () => void,
+  ) {}
+  start() {
+    const S = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!S) return;
+    this.on = true;
+    const r = new S();
+    r.continuous = true;
+    r.interimResults = true;
+    r.lang = navigator.language || 'en-US';
+    let open = false;
+    r.onresult = (e: any) => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const x = e.results[i];
+        if (!open) {
+          open = true;
+          this.begun = this.now();
+        }
+        if (x.isFinal) {
+          open = false;
+          const text = x[0].transcript.trim();
+          if (text && this.active())
+            this.lines.push({ at: Math.max(0, Math.round(this.begun - 400)), end: Math.round(this.now()), text: text.slice(0, 600) });
+          this.changed();
+        }
+      }
+    };
+    r.onend = () => {
+      if (this.on)
+        setTimeout(() => {
+          try {
+            if (this.on) r.start();
+          } catch {
+            /* already running */
+          }
+        }, 250);
+    };
+    r.onerror = (e: any) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') this.on = false;
+    };
+    this.rec = r;
+    r.start();
+  }
+  stop() {
+    this.on = false;
+    try {
+      this.rec?.stop();
+    } catch {
+      /* not running */
+    }
+  }
 }

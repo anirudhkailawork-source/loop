@@ -6,7 +6,17 @@ export const local = !process.env.SUPABASE_URL;
 function connect() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is not set');
-  return postgres(url, { prepare: false, max: local ? 1 : 6, max_pipeline: 1, idle_timeout: 20, max_lifetime: 600, query_timeout: 15, connect_timeout: 10, ssl: local ? false : 'require', onnotice() {} });
+  return postgres(url, {
+    prepare: false,
+    max: local ? 1 : 6,
+    max_pipeline: 1,
+    idle_timeout: 20,
+    max_lifetime: 600,
+    query_timeout: 15,
+    connect_timeout: 10,
+    ssl: local ? false : 'require',
+    onnotice() {},
+  });
 }
 /**
  * Connects on first use, so a build without a database still works.
@@ -15,11 +25,19 @@ function connect() {
  */
 function live() {
   const now = Date.now();
-  if (!local && g.loopSql && now - (g.loopUsed ?? now) > 15_000) { const old = g.loopSql; g.loopSql = undefined; void old.end({ timeout: 5 }).catch(() => {}); }
+  if (!local && g.loopSql && now - (g.loopUsed ?? now) > 15_000) {
+    const old = g.loopSql;
+    g.loopSql = undefined;
+    void old.end({ timeout: 5 }).catch(() => {});
+  }
   g.loopUsed = now;
   return (g.loopSql ??= connect()) as any;
 }
 export const sql = new Proxy(function () {} as unknown as postgres.Sql, {
   apply: (_t, _s, args) => live()(...args),
-  get: (_t, k) => { const c = live(), v = c[k]; return typeof v === 'function' ? v.bind(c) : v; },
+  get: (_t, k) => {
+    const c = live(),
+      v = c[k];
+    return typeof v === 'function' ? v.bind(c) : v;
+  },
 });

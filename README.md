@@ -4,7 +4,7 @@
 
 **Live app:** https://loop-ashen-nine.vercel.app
 
-![Loop's home page: an open ring with a question waiting in the middle](docs/home.jpg)
+![Loop's home page: an example video has stopped at a question and waits for the visitor](docs/home.jpg)
 
 ## Why it exists
 
@@ -18,8 +18,11 @@ Sending a video is easy. Finding out whether anyone watched it, and what they de
 - **A separate link per person,** with a password, end date, view limit, name request, comment and download rules. Turning a link off also stops a video that is already playing.
 - **New take, same link.** Record again and links you already sent play the new version.
 - **Ask for a video.** Someone without an account can record one for you.
-- **Ready-made starts** for a creator draft, a sales call, a hiring task or a ship check. Each brings a title, questions you pin with one click while recording, and a request you can send.
-- Also: pause, camera bubble, floating controls, chapters, comments, replies, reactions, speed, skip silences, captions and transcript search (Chrome's speech service, off by default), viewer insights, folders, workspaces and roles, embeds, downloads, copy everything as text.
+- Also: pause, camera bubble, floating controls, chapters, comments that surface while the video plays, replies, speed, captions and transcript search (Chrome's speech service, off by default), viewer insights, folders, workspaces and roles, embeds, downloads, copy everything as text.
+
+## How it looks
+
+There is one object in the product: the picture. You name a recording on it, record on it, watch on it and answer on it. Large condensed type and red are kept for the moments that ask something of you. Everything else is quiet and light.
 
 ## How it works
 
@@ -39,7 +42,10 @@ Sending a video is easy. Finding out whether anyone watched it, and what they de
 | Folder | What is in it |
 |---|---|
 | `app/` | Pages and the API entry point |
-| `components/` | Recorder, player, library and sharing screens |
+| `components/studio` | Recording |
+| `components/watch` | The player, its timeline, questions and comments |
+| `components/owner` | What the sender sees: answers, links, views, edits |
+| `components/library`, `components/landing` | The library and the home page |
 | `lib/` | Recording, upload, crash recovery and permanent edits, all in the browser |
 | `server/` | Permissions, API, sign-in, database and storage |
 | `db/` | Database schema |
