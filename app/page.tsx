@@ -30,17 +30,20 @@ export default async function Page() {
           </div>
         </header>
         <h1 className="big">
-          Send a video.{' '}
-          <span>
-            Get an <em>answer.</em>
-          </span>
+          <span>Send a video. Get an</span> <em>answer.</em>
         </h1>
-        <p className="lead">Record your screen and pin a question to the moment it matters. The video stops there and waits for a reply.</p>
-        <Link className="btn ink large" href={record}>
-          <Ic n="rec" />
-          Record your first video
-        </Link>
-        <Demo />
+        <div className="show">
+          <div className="pitch">
+            <p className="lead">
+              Record your screen and pin a question to the moment it matters. The video stops there and waits for a reply.
+            </p>
+            <Link className="btn ink large" href={record}>
+              <Ic n="rec" />
+              Record your first video
+            </Link>
+          </div>
+          <Demo />
+        </div>
       </div>
       <main>
         <h2 className="big">

@@ -1,40 +1,57 @@
-/* The front door: one strong colour, large type, and the product itself playing. */
+/* The front door: soft colour, one very large word, and the product itself playing. */
 .landing {
   background: #f7f3f2;
 }
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  padding-bottom: clamp(40px, 6vw, 84px);
+  --edge: clamp(16px, 2.6vw, 40px);
+  --wide: min(100vw, 1480px);
+  padding-bottom: clamp(40px, 5vw, 72px);
   overflow: hidden;
 }
-.hero .top {
-  width: 100%;
-  max-width: 1320px;
+.hero .top,
+.hero h1,
+.hero .show {
+  max-width: var(--wide);
+  margin-inline: auto;
 }
 .hero h1 {
-  margin-top: clamp(4px, 1.6dvh, 30px);
-  padding: 0 16px;
-  font-size: clamp(56px, 6.7vw, 118px);
-  text-align: center;
+  padding: clamp(4px, 1.4dvh, 20px) var(--edge) 0;
 }
 .hero h1 span {
-  white-space: nowrap;
+  display: block;
+  font-size: clamp(34px, calc(var(--wide) * 0.043), 64px);
 }
-.hero .lead {
-  max-width: 52ch;
-  margin: clamp(12px, 1.6vw, 22px) 0;
-  padding: 0 20px;
+/* The word everything is about: as wide as the page, fading out behind the video that is waiting for it. */
+.hero h1 em {
+  display: block;
+  margin: 0.03em 0 0 -0.02em;
+  font-size: calc((var(--wide) - 2 * var(--edge)) / 3.69);
+  line-height: 0.8;
+  white-space: nowrap;
+  background-image: linear-gradient(180deg, #b5566b 8%, #c98a97b3 48%, #d9aab400 98%);
+}
+.show {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(28px, 4vw, 64px);
+  margin-top: calc(var(--wide) * -0.056);
+  padding: 0 var(--edge);
+}
+.pitch {
+  padding-bottom: 62px;
+}
+.pitch .lead {
+  margin-bottom: 22px;
   font-size: clamp(17px, 1.4vw, 20px);
-  text-align: center;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .demo {
-  --w: min(100% - 32px, 1100px, max(560px, calc((100dvh - 410px) * 16 / 9)));
-  margin-top: clamp(22px, 2.6vw, 40px);
+  --w: min(100%, max(520px, calc((100dvh - 250px - var(--wide) * 0.149) * 16 / 9)));
   --lift: none;
+  margin: 0 0 0 auto;
 }
 .demo .screen {
   box-shadow:
@@ -219,17 +236,31 @@ button.slip {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+@media (max-width: 900px) {
+  .show {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+  }
+  .pitch {
+    padding-bottom: 0;
+  }
+  .demo {
+    --w: 100%;
+  }
+}
 @media (max-width: 640px) {
-  .hero h1 {
-    font-size: 13.4vw;
+  .hero h1 span {
+    font-size: 10.6vw;
   }
   .demo .screen {
     min-height: 230px;
   }
-  .demo .screen video {
-    object-fit: cover;
-  }
   .demo .ask h2.big {
     font-size: 38px;
   }
+}
+
+.demo .screen video {
+  scale: 1.01;
+  object-fit: cover;
 }
