@@ -7,8 +7,8 @@
   gap: 2px;
   padding: 4px;
   border-radius: 99px;
-  background: #ffffff8c;
-  box-shadow: inset 0 0 0 1px #fff;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--card);
 }
 .pills button {
   height: 36px;
@@ -16,7 +16,7 @@
   border: 0;
   border-radius: 99px;
   background: none;
-  color: var(--soft);
+  color: var(--dim);
   font-weight: 550;
   font-size: 15px;
   cursor: pointer;
@@ -25,7 +25,7 @@
   color: var(--ink);
 }
 .pills [aria-current='page'] {
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   box-shadow: var(--lift);
 }
@@ -43,6 +43,7 @@
   padding: clamp(22px, 3vw, 40px);
   border-radius: 32px;
   background: var(--silk);
+  color: var(--paper);
   box-shadow: var(--lift);
 }
 .theatre .banner h1 {
@@ -60,13 +61,13 @@
   height: 54px;
   padding: 0 20px;
   border-radius: 99px;
-  background: #fff;
+  background: var(--card);
   box-shadow: var(--lift);
 }
 .search:focus-within {
   box-shadow:
     var(--lift),
-    0 0 0 2px var(--rec);
+    0 0 0 2px var(--main);
 }
 .search input {
   min-height: 40px;
@@ -80,7 +81,7 @@
   gap: 20px;
   padding: clamp(16px, 2vw, 26px);
   border-radius: 32px;
-  background: #fdfbfa;
+  background: var(--card);
   box-shadow: var(--lift);
 }
 
@@ -90,7 +91,7 @@
   overflow-x: auto;
   margin: 0 -26px;
   padding: 0 26px;
-  border-bottom: 1px solid #4a2a3414;
+  border-bottom: 1px solid var(--shade);
   scrollbar-width: none;
 }
 .tabs button {
@@ -98,7 +99,7 @@
   padding: 4px 0 14px;
   border: 0;
   background: none;
-  color: var(--soft);
+  color: var(--dim);
   font-weight: 550;
   white-space: nowrap;
   cursor: pointer;
@@ -107,7 +108,7 @@
   margin-left: 7px;
   padding: 2px 8px;
   border-radius: 99px;
-  background: #4a2a340d;
+  background: var(--shade);
   font-size: 13px;
 }
 .tabs [aria-pressed='true'] {
@@ -119,7 +120,7 @@
   inset: auto 0 0;
   height: 3px;
   border-radius: 3px 3px 0 0;
-  background: var(--rec);
+  background: var(--main);
 }
 .tabs .tab-end {
   margin-left: auto;
@@ -156,14 +157,14 @@
   aspect-ratio: 16 / 10;
   border-radius: 22px;
   overflow: hidden;
-  background: radial-gradient(80% 90% at 80% 0, #ecd3d8 0, #f3e9e9 100%);
+  background: radial-gradient(80% 90% at 80% 0, var(--cool) 0, var(--paper) 100%);
   transition:
     transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.3s;
 }
 a.video-card:hover .thumb {
   transform: translateY(-4px);
-  box-shadow: 0 22px 44px -22px #4a2a3473;
+  box-shadow: 0 22px 44px -22px var(--shade-3);
 }
 .thumb img {
   position: absolute;
@@ -183,7 +184,7 @@ a.video-card:hover .thumb {
   top: 12px;
   padding: 4px 11px;
   border-radius: 99px;
-  background: #fff;
+  background: var(--card);
   font-size: 13px;
   font-weight: 600;
 }
@@ -203,8 +204,8 @@ a.video-card:hover .thumb {
   padding-left: 13px;
 }
 .chip.state[data-hot='true'] {
-  background: var(--rec);
-  color: #fff;
+  background: var(--second);
+  color: var(--ink);
 }
 .rescue {
   display: grid;
@@ -228,7 +229,7 @@ a.video-card:hover .thumb {
   gap: 14px;
   padding: 14px;
   border-radius: 22px;
-  background: #fff;
+  background: var(--card);
   box-shadow: var(--lift);
 }
 .asked article {
@@ -282,4 +283,11 @@ a.video-card:hover .thumb {
   .asked p {
     flex-basis: 100%;
   }
+}
+
+.banner .btn {
+  color: var(--ink);
+}
+.banner .search {
+  color: var(--ink);
 }

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Ic, Logo } from '@/components/bits';
 import { Demo } from '@/components/landing/demo';
 import { Reasons } from '@/components/landing/reasons';
+import { Facts, Questions, Timeline } from '@/components/landing/story';
 import { currentUser } from '@/server/auth';
 
 export default async function Page() {
@@ -9,67 +10,90 @@ export default async function Page() {
   const record = user ? '/record' : '/signup?next=%2Frecord';
   return (
     <div className="landing">
-      <div className="hero world">
-        <header className="top between">
-          <Logo href="/" />
-          <div className="row">
-            {user ? (
-              <Link className="btn" href="/home">
-                Open Loop
-              </Link>
-            ) : (
-              <>
-                <Link className="btn plain" href="/login">
-                  Sign in
-                </Link>
-                <Link className="btn" href="/signup">
-                  Sign up
-                </Link>
-              </>
-            )}
-          </div>
-        </header>
-        <h1 className="big">
-          <span>Send a video. Get an</span> <em>answer.</em>
-        </h1>
-        <div className="show">
-          <div className="pitch">
-            <p className="lead">
-              Record your screen and pin a question to the moment it matters. The video stops there and waits for a reply.
-            </p>
-            <Link className="btn ink large" href={record}>
-              <Ic n="rec" />
-              Record your first video
+      <header className="top between">
+        <Logo href="/" />
+        <nav className="row" aria-label="Main">
+          <a className="btn plain wide-only" href="#how">
+            How it works
+          </a>
+          <a className="btn plain wide-only" href="#questions">
+            Questions
+          </a>
+          {user ? (
+            <Link className="btn ink" href="/home">
+              Open Loop
             </Link>
+          ) : (
+            <>
+              <Link className="btn plain" href="/login">
+                Sign in
+              </Link>
+              <Link className="btn ink" href="/signup">
+                Sign up
+              </Link>
+            </>
+          )}
+        </nav>
+      </header>
+
+      <section className="hero">
+        <div className="frame world">
+          <h1 className="big">
+            <span>Send a video. Get an</span> <em>answer.</em>
+          </h1>
+          <div className="show">
+            <div className="pitch">
+              <p className="lead">
+                Record your screen and pin a question to the moment it matters. The video stops there and waits for a reply.
+              </p>
+              <Link className="btn large" href={record}>
+                <Ic n="rec" />
+                Record your first video
+              </Link>
+            </div>
+            <Demo />
           </div>
-          <Demo />
         </div>
-      </div>
+        <Facts />
+      </section>
+
       <main>
-        <h2 className="big">
-          Made for the things
-          <br />
-          that go wrong.
-        </h2>
-        <Reasons />
+        <section>
+          <h2 className="big">Made for the things that go wrong</h2>
+          <Reasons />
+        </section>
+        <section id="how">
+          <h2 className="big">A decision before lunch</h2>
+          <Timeline />
+        </section>
+        <section id="questions">
+          <h2 className="big">Questions</h2>
+          <Questions />
+        </section>
       </main>
-      <footer className="end world">
+
+      <footer className="foot">
         <p className="big">
           Close the <em>loop.</em>
         </p>
-        <Link className="btn ink large" href={record}>
-          <Ic n="rec" />
-          Record your first video
-        </Link>
-        <nav className="fine" aria-label="More">
-          {!user && (
-            <>
-              <Link href="/signup">Sign up</Link>
-              <Link href="/login">Sign in</Link>
-            </>
-          )}
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
+        <nav aria-label="More">
+          <div>
+            <h3>Loop</h3>
+            <Link href={record}>Record a video</Link>
+            {user ? (
+              <Link href="/home">Your videos</Link>
+            ) : (
+              <>
+                <Link href="/signup">Sign up</Link>
+                <Link href="/login">Sign in</Link>
+              </>
+            )}
+          </div>
+          <div>
+            <h3>Trust</h3>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+          </div>
         </nav>
       </footer>
     </div>

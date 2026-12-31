@@ -6,14 +6,14 @@ export function Ring({ part, size = 44, closed = false }: { part: number; size?:
     c = 2 * Math.PI * r;
   return (
     <svg className="ring" width={size} height={size} aria-hidden>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={closed ? 'var(--ink)' : 'var(--blush)'} strokeWidth="7" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={closed ? 'var(--ink)' : 'var(--cool)'} strokeWidth="7" />
       {!closed && part > 0 && (
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--rec)"
+          stroke="var(--main)"
           strokeWidth="7"
           strokeLinecap="round"
           strokeDasharray={`${c * Math.min(1, part)} ${c}`}

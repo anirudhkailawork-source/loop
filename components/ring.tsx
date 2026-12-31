@@ -54,7 +54,7 @@ export function PixelRing({ done }: { done: boolean }) {
       build();
       part = still ? goal.current : part + (goal.current - part) * 0.055;
       g.clearRect(0, 0, N, N);
-      g.fillStyle = '#3a2029';
+      g.fillStyle = getComputedStyle(cv).color;
       for (const c of cells) {
         const sway = still ? 0 : Math.sin(now / 1400 + c.h * 9) * 0.012,
           d = c.t - (part - 0.24 + c.h * 0.24) + sway;

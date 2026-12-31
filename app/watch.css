@@ -1,15 +1,14 @@
-/* The app: a softly tinted room, white surfaces, one red. The picture is the only dark thing in it. */
+/* The app: a cream room, white surfaces, one violet. The picture is the only dark thing in it. */
 .theatre {
-  --glass: #fff;
-  --edge: #fbf7f6;
-  --soft: #75636a;
-  --lift: 0 1px 2px #4a2a340d, 0 10px 28px -14px #4a2a3438;
+  --glass: var(--card);
+  --edge: var(--paper);
+  --lift: 0 1px 2px var(--shade), 0 10px 28px -14px var(--shade-2);
   min-height: 100dvh;
   letter-spacing: -0.006em;
   color: var(--ink);
   background:
-    radial-gradient(60vw 420px at 88% 0, #f0dfe2 0, #f0dfe200 100%),
-    radial-gradient(50vw 360px at 6% 0, #f4eae2 0, #f4eae200 100%) no-repeat #f7f3f2;
+    radial-gradient(60vw 420px at 88% 0, var(--warm) 0, transparent 100%),
+    radial-gradient(50vw 360px at 6% 0, var(--cool) 0, transparent 100%) no-repeat var(--paper);
 }
 .theatre .top {
   max-width: 1320px;
@@ -37,7 +36,7 @@
   box-shadow: none;
 }
 .theatre .btn.quiet:hover {
-  background: #fff;
+  background: var(--card);
 }
 
 .face {
@@ -45,7 +44,7 @@
   place-items: center;
   flex: none;
   border-radius: 50%;
-  color: #26030f;
+  color: var(--ink);
   font-weight: 750;
   line-height: 1;
 }
@@ -58,7 +57,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   box-shadow: var(--lift);
   cursor: pointer;
@@ -76,10 +75,10 @@
   width: 52px;
   height: 52px;
   background: var(--ink);
-  color: #fff;
+  color: var(--card);
 }
 .round.solid:hover {
-  background: #2a2a2d;
+  background: var(--deep);
 }
 
 /* The picture is as large as the window allows without scrolling to the controls. */
@@ -94,11 +93,11 @@
   width: 100%;
   overflow: hidden;
   border-radius: 28px;
-  background: #141011;
+  background: var(--ink);
   aspect-ratio: var(--ar);
   box-shadow:
-    0 40px 90px -40px #4a2a3480,
-    0 2px 6px #4a2a3414;
+    0 40px 90px -40px var(--shade-3),
+    0 2px 6px var(--shade);
   container-type: inline-size;
 }
 .screen video {
@@ -128,10 +127,10 @@
   width: 100%;
   padding: clamp(16px, 3.4cqw, 40px);
   border: 0;
-  color: #fff;
+  color: var(--card);
   text-align: left;
   cursor: pointer;
-  background: linear-gradient(180deg, #1b1216b3 0, #1b121680 45%, #1b1216f2 100%);
+  background: linear-gradient(180deg, var(--night) 0, var(--shade-3) 45%, var(--night) 100%);
 }
 .cover-from {
   grid-column: 1 / -1;
@@ -156,7 +155,8 @@
   aspect-ratio: 1;
   padding-left: 5%;
   border-radius: 50%;
-  background: var(--rec);
+  background: var(--second);
+  color: var(--ink);
   transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 .cover:hover .cover-play {
@@ -175,7 +175,7 @@
 .cover-meta em {
   padding: 5px 13px;
   border-radius: 99px;
-  background: #fff;
+  background: var(--card);
   color: var(--deep);
   font-style: normal;
   font-weight: 650;
@@ -192,8 +192,8 @@
   max-width: min(420px, 82%);
   padding: 11px 18px 12px 11px;
   border-radius: 24px 24px 24px 8px;
-  color: #fff;
-  background: #1b1216e0;
+  color: var(--card);
+  background: var(--night);
   backdrop-filter: blur(16px);
   animation: rise 0.4s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
@@ -216,7 +216,7 @@
   }
 }
 .caption {
-  color: #fff;
+  color: var(--card);
   position: absolute;
   inset: auto 0 5%;
   text-align: center;
@@ -226,7 +226,7 @@
 .caption span {
   padding: 4px 11px;
   border-radius: 8px;
-  background: #000c;
+  background: var(--night);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -255,17 +255,17 @@
 }
 .rail::before {
   right: 0;
-  background: #4a2a3424;
+  background: var(--shade);
 }
 .rail i {
-  background: var(--rec);
+  background: var(--main);
 }
 .rail u {
   position: absolute;
   top: 7px;
   width: 2px;
   height: 10px;
-  background: #f7f3f2;
+  background: var(--paper);
 }
 .pin-face,
 .pin-ask {
@@ -287,10 +287,10 @@
   width: 2px;
   height: 12px;
   margin-left: -1px;
-  background: #4a2a3440;
+  background: var(--shade-2);
 }
 .pin-face .face {
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--card);
 }
 .pin-face:hover,
 .pin-ask:hover {
@@ -301,14 +301,14 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--rec);
-  color: #fff;
+  background: var(--second);
+  color: var(--ink);
   font-weight: 800;
 }
 .pin-ask[data-done='true'] {
-  background: #fff;
-  box-shadow: inset 0 0 0 2px #4a2a3440;
-  color: var(--soft);
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--shade-2);
+  color: var(--dim);
 }
 
 .deck {
@@ -326,7 +326,7 @@
 .clock i {
   font-style: normal;
   font-weight: 400;
-  color: var(--soft);
+  color: var(--dim);
 }
 .deck-tools {
   display: flex;
@@ -346,11 +346,11 @@
   cursor: pointer;
 }
 .deck-tools button:hover {
-  background: #fff;
+  background: var(--card);
 }
 .deck-tools button[data-on='true'] {
   background: var(--ink);
-  color: #fff;
+  color: var(--card);
 }
 .composer {
   position: relative;
@@ -361,14 +361,14 @@
   height: 52px;
   padding: 0 4px 0 8px;
   border-radius: 99px;
-  background: #fff;
+  background: var(--card);
   box-shadow: var(--lift);
   transition: box-shadow 0.2s;
 }
 .composer:focus-within {
   box-shadow:
     var(--lift),
-    0 0 0 2px var(--rec);
+    0 0 0 2px var(--main);
 }
 .composer input {
   flex: 1;
@@ -380,7 +380,7 @@
   outline: none;
 }
 .composer input::placeholder {
-  color: var(--soft);
+  color: var(--dim);
 }
 .composer .composer-name {
   flex: 0 1 150px;
@@ -394,11 +394,11 @@
   opacity: 0.35;
 }
 .composer .round:not(:disabled) {
-  background: var(--rec);
-  color: #fff;
+  background: var(--main);
+  color: var(--card);
 }
 .composer-error {
-  color: #a23a3f;
+  color: var(--deep);
   font-size: 14px;
 }
 .composer .composer-error {
@@ -409,7 +409,7 @@
 
 /* The question takes the whole screen for a moment. */
 .ask {
-  color: var(--ink);
+  color: var(--paper);
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -444,8 +444,8 @@
   padding: 0 26px;
   border: 0;
   border-radius: 99px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--paper);
+  color: var(--ink);
   font-weight: 650;
   font-size: 18px;
   cursor: pointer;
@@ -456,8 +456,7 @@
 }
 .ask-option:hover,
 .ask-option[data-picked='true'] {
-  background: var(--rec);
-  color: #fff;
+  background: var(--second);
 }
 .ask-option:active {
   transform: scale(0.97);
@@ -482,7 +481,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ink);
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
@@ -542,7 +541,7 @@ input.title {
 }
 .about {
   max-width: 62ch;
-  color: var(--soft);
+  color: var(--dim);
   font-size: 18px;
   white-space: pre-wrap;
 }
@@ -555,7 +554,7 @@ textarea.about {
   resize: none;
 }
 textarea.about::placeholder {
-  color: #a08a92;
+  color: var(--dim);
 }
 
 .talk {
@@ -581,14 +580,14 @@ textarea.about::placeholder {
   gap: 10px;
 }
 .talk-head span {
-  color: var(--soft);
+  color: var(--dim);
   font-size: 14px;
 }
 .time {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--rec);
+  color: var(--main);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -618,7 +617,7 @@ textarea.about::placeholder {
   padding: 4px 0;
   border: 0;
   background: none;
-  color: var(--soft);
+  color: var(--dim);
   font-size: 14px;
   cursor: pointer;
 }
@@ -632,7 +631,7 @@ textarea.about::placeholder {
 }
 .talk-form input {
   border: 0;
-  background: #fff;
+  background: var(--card);
   box-shadow: var(--lift);
   border-radius: 99px;
   padding-inline: 18px;
@@ -642,12 +641,12 @@ textarea.about::placeholder {
   border: 0;
   border-radius: 99px;
   background: var(--ink);
-  color: #fff;
+  color: var(--card);
   font-weight: 650;
   cursor: pointer;
 }
 .talk-empty {
-  color: var(--soft);
+  color: var(--dim);
   font-size: 18px;
 }
 
@@ -680,9 +679,9 @@ textarea.about::placeholder {
   min-width: 220px;
   padding: 8px;
   border-radius: 20px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
-  box-shadow: 0 24px 70px -10px #4a2a3459;
+  box-shadow: 0 24px 70px -10px var(--shade-3);
   animation: rise 0.22s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 .menu-box > div > * {
@@ -698,7 +697,7 @@ textarea.about::placeholder {
   cursor: pointer;
 }
 .menu-box > div > *:hover {
-  background: #f5f1f0;
+  background: var(--quiet);
 }
 
 .drawer {
@@ -709,9 +708,9 @@ textarea.about::placeholder {
   overflow: auto;
   padding: 22px;
   border-radius: 26px;
-  background: #fdfbfa;
+  background: var(--card);
   color: var(--ink);
-  box-shadow: 0 30px 100px -20px #4a2a3480;
+  box-shadow: 0 30px 100px -20px var(--shade-3);
   display: grid;
   gap: 20px;
   align-content: start;
@@ -723,7 +722,7 @@ textarea.about::placeholder {
   box-shadow: var(--lift);
 }
 .drawer .card .btn:not(.rec, .ink, .plain, .on) {
-  background: #f7f3f2;
+  background: var(--paper);
   box-shadow: none;
 }
 @keyframes slide {
@@ -751,8 +750,8 @@ textarea.about::placeholder {
 }
 .draw b {
   position: absolute;
-  background: #0b0b0c;
-  border: 2px solid var(--rec);
+  background: var(--ink);
+  border: 2px solid var(--main);
 }
 
 .player:fullscreen {
@@ -760,7 +759,7 @@ textarea.about::placeholder {
   display: flex;
   flex-direction: column;
   padding: 0 24px 18px;
-  background: #f7f3f2;
+  background: var(--paper);
 }
 .player:fullscreen .screen {
   flex: 1;
@@ -839,7 +838,7 @@ textarea.about::placeholder {
   gap: 14px;
   padding: 22px;
   border-radius: 26px;
-  background: #fff;
+  background: var(--card);
   box-shadow: var(--lift);
 }
 .answer-card h3 {
@@ -855,7 +854,7 @@ textarea.about::placeholder {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--soft);
+  color: var(--dim);
   font-size: 14px;
   cursor: pointer;
 }
@@ -870,13 +869,13 @@ textarea.about::placeholder {
   padding: 11px 16px;
   border-radius: 14px;
   overflow: hidden;
-  background: #f7f3f2;
+  background: var(--paper);
   font-weight: 600;
 }
 .vote i {
   position: absolute;
   inset: 0 auto 0 0;
-  background: #ecd6da;
+  background: var(--cool);
   transition: width 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 .vote span,
@@ -903,7 +902,7 @@ textarea.about::placeholder {
   box-shadow: none;
 }
 .answer-card .btn:not(.rec, .on, .plain, .ink) {
-  background: #f7f3f2;
+  background: var(--paper);
 }
 .menu-box[data-up='true'] > div {
   top: auto;
@@ -917,7 +916,7 @@ textarea.about::placeholder {
   display: block;
   max-width: 230px;
   white-space: normal;
-  color: var(--soft);
+  color: var(--dim);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.35;
@@ -929,7 +928,7 @@ textarea.about::placeholder {
   height: 44px;
   padding: 0 16px 0 5px;
   border-radius: 99px;
-  background: #fff;
+  background: var(--card);
   box-shadow: var(--lift);
   font-weight: 550;
   font-size: 15px;
@@ -939,11 +938,11 @@ textarea.about::placeholder {
   margin-top: 16px;
   padding: 12px 18px;
   border-radius: 18px;
-  background: #fff;
+  background: var(--card);
   box-shadow: var(--lift);
 }
 .notice[role='alert'] {
-  color: #a23a3f;
+  color: var(--deep);
 }
 .link-ready form,
 .link-line {
@@ -965,7 +964,8 @@ textarea.about::placeholder {
   border: 0;
   border-radius: 99px;
   padding: 0 24px;
-  background: #fff;
+  background: var(--card);
+  color: var(--ink);
   color: var(--ink);
 }
 .link-line .btn {
@@ -983,5 +983,5 @@ textarea.about::placeholder {
   flex: 1;
   min-height: 2px;
   border-radius: 2px 2px 0 0;
-  background: var(--rec);
+  background: var(--main);
 }

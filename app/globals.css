@@ -1,16 +1,24 @@
+/* Violet for what you can do and for the large moments, lilac for what waits, forest green for the way in, cream for the room. */
 :root {
-  --ink: #0b0b0c;
-  --dim: #6b6866;
-  --line: #e4e1de;
-  --paper: #faf9f8;
+  --main: #6b4e9b;
+  --second: #c4b1e6;
+  --forest: #34421f;
   --card: #fff;
-  --silk:
-    radial-gradient(60% 80% at 82% 4%, #f3cfd3 0, #f3cfd300 100%), radial-gradient(46% 70% at 100% 92%, #dcd3ea 0, #dcd3ea00 100%),
-    radial-gradient(60% 80% at 8% 100%, #f6e2d6 0, #f6e2d600 100%), #f3e9e9;
-  --rec: #b5475f;
-  --deep: #7a2c40;
-  --blush: #f1e3e5;
-  --done: #0e7a55;
+  --ink: #1e2414;
+  --paper: #f8f6ec;
+
+  --quiet: #f0eddf;
+  --line: #e2decb;
+  --warm: #ece6f5;
+  --cool: #e0d6f0;
+  --dim: #5a5f4b;
+  --deep: #4a3470;
+  --shade: color-mix(in srgb, var(--ink) 9%, transparent);
+  --shade-2: color-mix(in srgb, var(--ink) 25%, transparent);
+  --shade-3: color-mix(in srgb, var(--ink) 48%, transparent);
+  --night: color-mix(in srgb, #1d1430 82%, transparent);
+  --glass: color-mix(in srgb, var(--card) 60%, transparent);
+  --silk: url('/streaks.jpg') center / cover #3a2a5c;
   --r: 16px;
   color-scheme: light;
 }
@@ -77,14 +85,14 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 .err {
-  color: #a23a3f;
+  color: var(--deep);
   font-size: 14px;
 }
 .ok {
-  color: var(--done);
+  color: var(--main);
 }
 :focus-visible {
-  outline: 3px solid var(--rec);
+  outline: 3px solid var(--main);
   outline-offset: 2px;
 }
 .row {
@@ -129,7 +137,7 @@ h3 {
     transform 0.1s;
 }
 .btn:hover {
-  background: #f1efed;
+  background: var(--quiet);
 }
 .btn:active {
   transform: scale(0.98);
@@ -139,20 +147,20 @@ h3 {
   cursor: default;
 }
 .btn.ink {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--card);
 }
 .btn.ink:hover {
-  background: #2a2a2d;
+  background: var(--ink);
 }
 .btn.rec {
-  background: var(--rec);
-  border-color: var(--rec);
-  color: #fff;
+  background: var(--main);
+  border-color: var(--main);
+  color: var(--card);
 }
 .btn.rec:hover {
-  background: #a03c53;
+  background: var(--deep);
 }
 .btn.sm {
   min-height: 34px;
@@ -164,11 +172,11 @@ h3 {
   background: none;
 }
 .btn.plain:hover {
-  background: #0000000d;
+  background: var(--shade);
 }
 .btn.on {
   background: var(--ink);
-  color: #fff;
+  color: var(--card);
   border-color: var(--ink);
 }
 input,
@@ -177,9 +185,9 @@ select {
   width: 100%;
   min-height: 44px;
   padding: 10px 13px;
-  border: 1px solid #cfcbc7;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
 }
 textarea {
   min-height: 84px;
@@ -190,14 +198,14 @@ input[type='radio'] {
   width: 18px;
   min-height: 18px;
   height: 18px;
-  accent-color: var(--rec);
+  accent-color: var(--main);
   flex: none;
   padding: 0;
 }
 input[type='range'] {
   padding: 0;
   min-height: 28px;
-  accent-color: var(--rec);
+  accent-color: var(--main);
   border: 0;
   background: none;
 }
@@ -241,11 +249,11 @@ label.c {
   width: 25px;
   height: 25px;
 }
-/* the large moments: pale silk, dark type, a little grain */
+/* the large moments: violet light, cream type, a little grain */
 .world {
   position: relative;
   isolation: isolate;
-  color: var(--ink);
+  color: var(--paper);
   background: var(--silk);
 }
 .world:after {
@@ -261,7 +269,7 @@ label.c {
 }
 .world em {
   font-style: normal;
-  background: linear-gradient(180deg, #c0566c 10%, #9c3f56 100%);
+  background: linear-gradient(180deg, #dccff2 10%, var(--second) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -273,13 +281,17 @@ label.c {
   height: 28px;
   margin-left: -11px;
   border-radius: 99px;
-  background: var(--rec);
-  color: #fff;
+  background: var(--main);
+  color: var(--card);
   flex: none;
 }
 .btn.rec .ic {
-  background: #fff;
-  color: var(--rec);
+  background: var(--card);
+  color: var(--main);
+}
+.btn.ink .ic {
+  background: var(--second);
+  color: var(--ink);
 }
 .btn.large {
   min-height: 56px;
@@ -291,27 +303,28 @@ label.c {
   height: 38px;
   margin-left: -17px;
 }
-.world .btn:not(.plain, .glass, .ink, .rec) {
+.world .btn:not(.plain, .rec) {
+  border-color: var(--paper);
+  background: var(--paper);
   color: var(--ink);
 }
+.world .btn:not(.plain, .rec):hover {
+  border-color: var(--second);
+  background: var(--second);
+}
+.world .btn.plain:hover {
+  background: #ffffff1f;
+}
+.world :focus-visible {
+  outline-color: var(--second);
+}
 .btn.glass {
-  background: #ffffff80;
-  border-color: #ffffffb3;
+  background: var(--glass);
+  border-color: var(--glass);
   color: var(--ink);
 }
 .btn.glass:hover {
-  background: #ffffffcc;
-}
-.end {
-  padding: clamp(56px, 9vw, 120px) clamp(16px, 4vw, 40px);
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 30px;
-  flex-wrap: wrap;
-}
-.end p {
-  font-size: clamp(64px, 14vw, 220px);
+  background: var(--glass);
 }
 .btn.pin {
   white-space: normal;
@@ -323,7 +336,7 @@ label.c {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--rec);
+  background: var(--main);
 }
 .ring {
   transform: rotate(-90deg);
@@ -362,11 +375,11 @@ label.c {
 }
 .sheet {
   width: min(440px, 100%);
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   border-radius: 26px;
   padding: clamp(22px, 3vw, 34px);
-  box-shadow: 0 30px 80px -20px #4a2a3440;
+  box-shadow: 0 30px 80px -20px var(--shade-2);
 }
 .sheet form,
 .sheet .box {
@@ -375,6 +388,11 @@ label.c {
 }
 .sheet .btn.rec {
   width: 100%;
+}
+.world .sheet .btn.ink {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--paper);
 }
 .world .sheet .btn.plain {
   color: var(--ink);
@@ -387,7 +405,7 @@ dialog {
   color: var(--ink);
 }
 dialog::backdrop {
-  background: #0b0b0c99;
+  background: var(--shade-3);
 }
 @media (max-width: 960px) {
   .gate {

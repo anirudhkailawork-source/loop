@@ -24,10 +24,7 @@ export default function Page() {
           'Live transcript',
           'It is off until you turn it on. Your browser then turns speech into text, and some browsers send the sound to their maker to do that.',
         ],
-        [
-          'Protection against misuse',
-          'We count sign-ups and sign-ins using a scrambled form of the internet address they came from.',
-        ],
+        ['Protection against misuse', 'We count sign-ups and sign-ins using a scrambled form of the internet address they came from.'],
         [
           'Deleting',
           'Delete a video, or your whole account, whenever you like. Comments and answers you left on other people’s videos stay with those videos, under the name you used.',

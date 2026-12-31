@@ -22,19 +22,19 @@
   border: 0;
   border-radius: 0;
   background: none;
-  color: var(--ink);
+  color: inherit;
   resize: none;
   field-sizing: content;
   overflow: hidden;
   outline: none;
-  caret-color: var(--rec);
+  caret-color: var(--second);
 }
 .lobby textarea::placeholder {
-  color: var(--ink);
+  color: inherit;
   opacity: 1;
 }
 .lobby textarea:focus::placeholder {
-  opacity: 0.34;
+  opacity: 0.45;
 }
 .lobby-from {
   font-weight: 600;
@@ -63,7 +63,7 @@
   margin-left: -4px;
 }
 .studio .btn.rec .dot {
-  background: #fff;
+  background: var(--card);
 }
 
 .studio .deck {
@@ -84,7 +84,7 @@
   padding: 0 17px 0 13px;
   border: 0;
   border-radius: 99px;
-  background: #fff;
+  background: var(--card);
   box-shadow: var(--lift);
   font-weight: 550;
   font-size: 15px;
@@ -104,18 +104,18 @@
 }
 .tool[aria-pressed='true'] {
   background: var(--ink);
-  color: #fff;
+  color: var(--card);
 }
 .tool.switch[aria-pressed='false'] {
   background: none;
-  box-shadow: inset 0 0 0 1.5px #4a2a3424;
-  color: var(--soft);
+  box-shadow: inset 0 0 0 1.5px var(--shade);
+  color: var(--dim);
 }
 .tool::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: #ecd6da;
+  background: var(--cool);
   transform-origin: bottom;
   transform: scaleY(var(--level, 0));
   transition: transform 0.2s;
@@ -124,10 +124,11 @@
   position: relative;
 }
 .round.solid.stop {
-  background: var(--rec);
+  background: var(--second);
+  color: var(--ink);
 }
 .round.solid.stop:hover {
-  background: #9c3f56;
+  background: color-mix(in srgb, var(--second) 88%, var(--ink));
 }
 .studio .clock {
   display: grid;
@@ -148,10 +149,10 @@
 .pinned span {
   padding: 6px 13px;
   border-radius: 99px;
-  background: #fff;
+  background: var(--card);
 }
 .pinned b {
-  color: var(--rec);
+  color: var(--main);
   font-variant-numeric: tabular-nums;
 }
 
@@ -173,7 +174,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border: 3px solid var(--rec);
+  border: 3px solid var(--main);
   border-radius: inherit;
   pointer-events: none;
 }
@@ -182,8 +183,8 @@
   position: absolute;
 }
 .covering {
-  background: #0b0b0ccc;
-  outline: 2px solid var(--rec);
+  background: var(--night);
+  outline: 2px solid var(--main);
 }
 .covered .round {
   position: absolute;
@@ -202,7 +203,7 @@
   max-width: 90%;
   padding: 9px 18px;
   border-radius: 99px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-weight: 550;
   pointer-events: none;
@@ -212,8 +213,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: #1b121699;
-  color: #fff;
+  background: var(--shade-3);
+  color: var(--card);
   font-size: min(52cqw, 46dvh);
   animation: pop 0.8s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
@@ -244,8 +245,8 @@
   width: min(520px, 100%);
   padding: 22px;
   border-radius: 26px;
-  background: #fff;
-  box-shadow: 0 24px 70px -20px #4a2a3459;
+  background: var(--card);
+  box-shadow: 0 24px 70px -20px var(--shade-3);
   display: grid;
   gap: 14px;
   animation: rise 0.3s cubic-bezier(0.2, 0.9, 0.2, 1);
@@ -254,7 +255,7 @@
   box-shadow: none;
 }
 .ask-sheet .btn:not(.rec, .on, .plain) {
-  background: #f7f3f2;
+  background: var(--paper);
 }
 .floating {
   min-height: 0;

@@ -85,7 +85,7 @@ export function Demo() {
               <p className="ask-from">Mira Sen asks</p>
               <h2 className="big">Which button do we ship?</h2>
               <div className="ask-options">
-                {['Dark', 'Orange'].map(o => (
+                {['Dark', 'Light'].map(o => (
                   <button key={o} className="ask-option" onClick={() => answer(o)}>
                     {o}
                   </button>

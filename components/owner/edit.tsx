@@ -171,7 +171,7 @@ export function Edit({
       </label>
       <button
         className="btn plain"
-        style={{ color: '#b3132f' }}
+        style={{ color: 'var(--deep)' }}
         disabled={busy}
         onClick={() => {
           if (confirm('Delete this video for good? Its links, answers and comments go too.'))

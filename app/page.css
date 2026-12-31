@@ -11,10 +11,10 @@
   margin-bottom: 14px;
 }
 .settings .card {
-  background: #fff;
+  background: var(--card);
   border-radius: 28px;
   padding: clamp(22px, 4vw, 34px);
-  box-shadow: 0 20px 50px -30px #4a2a3438;
+  box-shadow: 0 20px 50px -30px var(--shade-2);
   display: grid;
   grid-template-columns: 1fr 1.2fr;
   gap: 24px;
@@ -33,18 +33,12 @@
   max-width: 62ch;
   line-height: 1.6;
 }
-.landing .end .fine {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin-top: 48px;
-}
 @media (max-width: 640px) {
   .settings .card {
     grid-template-columns: 1fr;
   }
 }
 .settings .btn.danger {
-  background: #f7ebec;
+  background: var(--quiet);
   color: var(--deep);
 }

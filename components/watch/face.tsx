@@ -1,4 +1,5 @@
-const TONES = ['#e3b5bd', '#e8c8b6', '#e6d5a8', '#bdd6c8', '#bccfe2', '#cfc4e2'];
+// Shades of the two colours in the set
+const TONES = ['var(--warm)', 'var(--cool)', 'var(--second)', 'color-mix(in srgb, var(--main) 42%, var(--card))'];
 const toneOf = (name: string) => TONES[[...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % TONES.length];
 const initials = (name: string) =>
   name

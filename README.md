@@ -22,7 +22,7 @@ Sending a video is easy. Finding out whether anyone watched it, and what they de
 
 ## How it looks
 
-There is one object in the product: the picture. You name a recording on it, record on it, watch on it and answer on it. Large condensed type is kept for the moments that ask something of you. Colours stay soft: pale silk behind, dark type on top, and one muted red for recording and for what still needs an answer.
+There is one object in the product: the picture. You name a recording on it, record on it, watch on it and answer on it. Large condensed type is kept for the moments that ask something of you. Colours stay soft: a cream room, violet for what you can do and for the large moments, lilac for what still waits, forest green for the way in. They are set in one place, at the top of `app/globals.css`.
 
 ## How it works
 
@@ -49,6 +49,7 @@ There is one object in the product: the picture. You name a recording on it, rec
 | `lib/` | Recording, upload, crash recovery and permanent edits, all in the browser |
 | `server/` | Permissions, API, sign-in, database and storage |
 | `db/` | Database schema |
+| `scripts/make-*.mjs` | Draw the example video and the violet light on the home page |
 | `tests/` | Permission, account, browser, feature and stalled-video tests |
 | `scripts/` | Local setup, migration and deployment |
 
