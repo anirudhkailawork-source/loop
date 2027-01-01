@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Ic, Logo } from '@/components/bits';
 import { Closing } from '@/components/landing/closing';
 import { Demo } from '@/components/landing/demo';
-import { Film } from '@/components/landing/film';
+import { Film, Tour } from '@/components/landing/film';
 import { Facts, Mishaps } from '@/components/landing/story';
 import { currentUser } from '@/server/auth';
 
@@ -57,6 +57,12 @@ export default async function Page() {
       <div className="dark-room">
         <Closing />
         <section id="how" className="showing">
+          <h2>
+            The short version <span>takes 36 seconds.</span>
+          </h2>
+          <Tour />
+        </section>
+        <section className="showing">
           <h2>
             One video, <span>start to finish.</span>
           </h2>

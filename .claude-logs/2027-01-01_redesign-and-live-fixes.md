@@ -225,3 +225,11 @@ i selected video to be public or private - but im unable to change it again
 ## What changed
 
 The switch only showed right after recording. It now sits at the top of every video page you own and keeps your choice. Private turns off every link to the video, so an older one cannot let anybody in. A test changes it, reloads the page, and opens the link as a stranger each time.
+
+## Anirudh
+
+add a demo video on my live website […] and embed it
+
+## What changed
+
+An animated tour of 36 seconds now opens the "how it works" part of the home page: the whole screen or a part of it, yourself anywhere in the picture, the background, the pinned question, the answer, and who can watch. It is drawn by `scripts/make-tour.mjs`, and everyone in it is made up. The film of the real app follows it.

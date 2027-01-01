@@ -54,17 +54,18 @@ export class Background {
   async use(look: Look, own?: Blob) {
     const turn = ++this.wanted;
     let still: ImageBitmap | null = null;
+    let finder = this.finder;
     if (look !== 'none') {
-      const finder = await this.load();
+      finder = await this.load();
       if (look === 'own') {
         if (!own) throw new Error('Choose a picture first.');
         still = await createImageBitmap(own).catch(() => {
           throw new Error('That picture could not be opened. Try a JPG or PNG.');
         });
       } else if (look !== 'blur') still = await createImageBitmap(await drawn(look));
-      this.finder = finder;
     }
     if (turn !== this.wanted) return still?.close(); // something else was chosen meanwhile
+    this.finder = finder;
     this.still?.close();
     this.still = still;
     this.look = look;

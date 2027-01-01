@@ -19,8 +19,8 @@ Sending a video is easy. Finding out whether anyone watched it, and what they de
 - **New take, same link.** Record again and links you already sent play the new version.
 - **Ask for a video.** Someone without an account can record one for you.
 - **Your frame, your way.** Record the whole screen or drag over the part that matters. Put yourself anywhere in the picture, in three sizes, with your room blurred or replaced. The browser does that itself, so your camera picture is not sent to anyone for it.
-- **You decide who sees it.** Private or public, preview, open and copy the link, on the screen you land on after recording.
-- Also: pause, start over, microphone and camera choice, one-tap reactions, camera bubble, floating controls, chapters, comments that surface while the video plays, replies, speed, captions and transcript search (Chrome's speech service, off by default), viewer insights, folders, workspaces and roles, embeds, downloads, copy everything as text.
+- **You decide who sees it.** Switch a video between private and public at any time. Private turns off every link to it, older ones too.
+- Also: pause, start over, microphone and camera choice, one-tap reactions, floating controls, chapters, comments that surface while the video plays, replies, speed, captions and transcript search (Chrome's speech service, off by default), viewer insights, folders, workspaces and roles, embeds, downloads, copy everything as text.
 
 ## How it looks
 
@@ -30,8 +30,8 @@ There is one object in the product: the picture. You name a recording on it, rec
 
 | Part | Choice | Why |
 |---|---|---|
-| Background | MediaPipe's person finder, loaded only when chosen and served by Loop itself | The camera picture stays in the browser |
 | Recording | WebCodecs through Mediabunny, drawn on a canvas | Covers replace pixels before encoding, so hidden things are never in the file |
+| Background | MediaPipe's person finder, loaded only when chosen and served by Loop itself | The camera picture stays in the browser |
 | File format | WebM written front to back | Only the first piece ever changes, so every other piece is final once uploaded |
 | Upload | Pieces of up to 3.5 MB, signed upload key, copy in IndexedDB | Works within serverless limits and survives a crash |
 | Playback | The server joins the pieces and answers byte ranges of at most 4 MB | Permission is checked again on every range, so turning off a link works mid-video |
@@ -53,7 +53,7 @@ Start reading at `server/access.ts`, which holds every permission rule. `server/
 | `server/` | Permissions, sign-in, database and storage |
 | `server/routes/` | The API, one file per subject |
 | `db/` | Database schema |
-| `scripts/make-*.mjs` | Draw the example video and the violet light, and film the running app for the home page |
+| `scripts/make-*.mjs` | Draw the example video, the animated tour and the violet light, and film the running app for the home page |
 | `tests/` | Unit, permission, account, browser, feature and stalled-video tests |
 | `scripts/` | Local setup, migration and deployment |
 
@@ -94,4 +94,4 @@ Reminders for people who have not answered, AI summaries of the answers, and a S
 
 ## Built with Claude Code
 
-I directed the product and built it with Claude Code. `.claude-logs/` holds the session log for the main build and selected parts of the redesign session, with passwords, keys, email addresses and private messages removed.
+I directed the product and built it with Claude Code. `.claude-logs/` holds selected parts of the build and redesign sessions. Account setup, passwords, keys, email addresses and private messages were left out.

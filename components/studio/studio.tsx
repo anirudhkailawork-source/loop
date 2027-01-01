@@ -158,7 +158,7 @@ function Behind({ s, named }: { s: S; named?: boolean }) {
       stay
       face={
         <>
-          <Icon name="back-drop" />
+          <Icon name="person" />
           {named && <span>Background</span>}
         </>
       }
