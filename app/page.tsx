@@ -10,34 +10,31 @@ export default async function Page() {
   const record = user ? '/record' : '/signup?next=%2Frecord';
   return (
     <div className="landing">
-      <header className="top between">
-        <Logo href="/" />
-        <nav className="row" aria-label="Main">
-          <a className="btn plain wide-only" href="#how">
-            How it works
-          </a>
-          <a className="btn plain wide-only" href="#questions">
-            Questions
-          </a>
-          {user ? (
-            <Link className="btn ink" href="/home">
-              Open Loop
-            </Link>
-          ) : (
-            <>
-              <Link className="btn plain" href="/login">
-                Sign in
+      <section className="hero world">
+        <header className="top between">
+          <Logo href="/" />
+          <nav className="float wide-only" aria-label="On this page">
+            <a href="#how">How it works</a>
+            <a href="#questions">Questions</a>
+          </nav>
+          <nav className="row" aria-label="Account">
+            {user ? (
+              <Link className="btn" href="/home">
+                Open Loop
               </Link>
-              <Link className="btn ink" href="/signup">
-                Sign up
-              </Link>
-            </>
-          )}
-        </nav>
-      </header>
-
-      <section className="hero">
-        <div className="frame world">
+            ) : (
+              <>
+                <Link className="btn plain" href="/login">
+                  Sign in
+                </Link>
+                <Link className="btn" href="/signup">
+                  Sign up
+                </Link>
+              </>
+            )}
+          </nav>
+        </header>
+        <div className="frame">
           <h1 className="big">
             <span>Send a video. Get an</span> <em>answer.</em>
           </h1>

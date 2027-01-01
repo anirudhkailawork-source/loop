@@ -1,16 +1,43 @@
-/* The front door: a picture frame with the product playing in it, then what it does, an example morning, and questions. */
+/* The front door: one picture from edge to edge with the product playing in it, then what it does, an example morning, and questions. */
 .landing {
   --edge: clamp(14px, 2.6vw, 40px);
   --wide: min(100vw, 1480px);
 }
-.landing > .top {
+.hero {
+  padding-bottom: clamp(36px, 4vw, 60px);
+  background: linear-gradient(180deg, transparent 62%, var(--deep)), var(--silk);
+  color: var(--paper);
+}
+.hero .top {
+  position: relative;
   max-width: var(--wide);
   margin: 0 auto;
+  padding-inline: var(--edge);
 }
-.hero {
-  padding: clamp(12px, 1.6vw, 24px) var(--edge) clamp(36px, 4vw, 60px);
-  background: var(--main);
-  color: var(--paper);
+.hero .top .btn.plain {
+  color: inherit;
+}
+.float {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  padding: 4px;
+  border: 1px solid #ffffff2e;
+  border-radius: 99px;
+  background: #ffffff14;
+  backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+}
+.float a {
+  padding: 9px 18px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 550;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.float a:hover {
+  background: #ffffff24;
 }
 .frame,
 .facts {
@@ -18,9 +45,8 @@
   margin: 0 auto;
 }
 .frame {
-  --in: calc(var(--wide) - 4 * var(--edge));
-  padding: clamp(18px, 2.4dvh, 30px) var(--edge) clamp(18px, 2vw, 28px);
-  border-radius: 32px;
+  --in: calc(var(--wide) - 2 * var(--edge));
+  padding: clamp(10px, 1.8dvh, 22px) 0 clamp(18px, 2vw, 28px);
 }
 .hero h1 span {
   display: block;
