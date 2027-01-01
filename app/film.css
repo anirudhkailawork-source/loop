@@ -22,7 +22,17 @@
   border-radius: inherit;
   background: #0e091e;
 }
+.film-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--grain);
+  pointer-events: none;
+  opacity: 0.35;
+}
 .film-screen button {
+  z-index: 1;
   position: absolute;
   right: clamp(10px, 1.4vw, 20px);
   bottom: clamp(10px, 1.4vw, 20px);

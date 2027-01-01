@@ -2,21 +2,35 @@
 .landing {
   --edge: clamp(14px, 2.6vw, 40px);
   --wide: min(100vw, 1480px);
+  /* The whole page looks printed: this is grain that is meant to be seen, one for each kind of ground. */
+  --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='7 0 0 0 -3 7 0 0 0 -3 7 0 0 0 -3 0 0 0 0 .13'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='5 0 0 0 -2.2 4 0 0 0 -2 8 0 0 0 -3.2 0 0 0 0 .11'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  --specks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .12 0 0 0 0 .4 1.1 0 0 0 -.5'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .hero {
   padding-bottom: clamp(36px, 4vw, 60px);
-  background: #0e091e;
+  background: var(--grain) #0e091e;
   color: var(--paper);
 }
-/* A ring of light on a dark, wet floor. The example hangs in front of it. */
+/* A ring of light in a violet gradient with visible grain. The example hangs in front of it. */
 .hero::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
   z-index: -2;
-  height: max(100dvh, 620px);
-  background: url('/stage.jpg') center top / max(100vw, 1600px) auto no-repeat;
-  mask-image: linear-gradient(#000 78%, transparent);
+  height: min(max(100dvh, 620px), 1000px, 100%);
+  background:
+    var(--texture),
+    url('/stage.jpg') center top / max(100vw, 1600px) auto no-repeat,
+    radial-gradient(46% 52% at 92% 34%, #6a45ff 0, transparent 100%),
+    radial-gradient(50% 60% at 50% 50%, #4a1fd6 0, transparent 100%),
+    radial-gradient(60% 60% at 0 100%, #5b21d9 0, transparent 100%),
+    #3510ac;
+  background-blend-mode: normal, screen;
+  mask-image: linear-gradient(#000 86%, transparent);
+}
+.hero::after {
+  content: none;
 }
 .hero .top {
   position: relative;
@@ -73,11 +87,11 @@
   line-height: 0.92;
   white-space: nowrap;
 }
+.hero h1 em {
+  color: #d8c6ff;
+}
 .hero h1 span:last-child {
   justify-self: end;
-}
-.hero h1 em {
-  background-image: linear-gradient(180deg, #f1eafd 6%, #a98ae0 92%);
 }
 .hero .lead {
   position: absolute;
@@ -178,6 +192,9 @@
   background: var(--second);
 }
 
+.landing {
+  background: var(--specks) var(--paper);
+}
 .landing main {
   max-width: var(--wide);
   margin: 0 auto;
@@ -220,6 +237,7 @@
   gap: 40px;
   padding: clamp(44px, 6vw, 84px) max(var(--edge), calc((100vw - var(--wide)) / 2 + var(--edge)));
   background:
+    var(--grain),
     linear-gradient(90deg, #0e091e 30%, transparent 75%),
     url('/stage.jpg') 50% 62% / max(100vw, 1100px) auto #0e091e;
   color: var(--paper);
@@ -255,10 +273,19 @@
   }
   /* The ring stands around the example, lower on the page. */
   .hero::before {
-    height: 1000px;
-    background-position: center 300px;
-    background-size: 780px auto;
-    mask-image: linear-gradient(transparent 300px, #000 400px 70%, transparent);
+    height: 1040px;
+    background:
+      var(--texture),
+      radial-gradient(
+        circle at 50% var(--ring-y, 690px),
+        transparent calc(var(--ring, 330px) - 19px),
+        #a98aff66 calc(var(--ring, 330px) - 3px),
+        #fff calc(var(--ring, 330px) - 1px) calc(var(--ring, 330px) + 1px),
+        #a98aff66 calc(var(--ring, 330px) + 3px),
+        transparent calc(var(--ring, 330px) + 39px)
+      ),
+      radial-gradient(90% 40% at 100% 30%, #6a45ff 0, transparent 100%), radial-gradient(90% 40% at 0 70%, #5b21d9 0, transparent 100%),
+      #3a14b8;
   }
   .frame {
     --head: min(calc(var(--in) * 0.149), 100px);
@@ -291,6 +318,10 @@
   }
 }
 @media (max-width: 640px) {
+  .hero::before {
+    --ring: 187px;
+    --ring-y: 500px;
+  }
   .mishaps > div {
     grid-template-columns: 1fr;
   }

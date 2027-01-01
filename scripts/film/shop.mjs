@@ -1,20 +1,19 @@
-// The made-up lamp shop that the example recordings look at.
+// The made-up lamp shop that the example recordings look at. Its colours are the page's own, cream, violet and ink, and its wall is plain: a slow fade would turn into stripes once it is filmed.
 export const INK = '#17102b';
-export const PAPER = '#f6f2fc';
+export const PAPER = '#d3c2ff';
 /** `note` adds something private beside the price. */
 export const shop = (
   note = '',
 ) => `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=block"><style>
   * { box-sizing: border-box } body { margin: 0; height: 720px; overflow: hidden; font: 400 21px/1.45 'Hanken Grotesk', sans-serif; color: ${INK};
-    background: radial-gradient(circle at 30% 42%, #fff6e6 0, #e9dcf8 24%, #c9b5ec 52%, #9d83d2 100%) }
+    background: #f8f6ec }
   nav { position: absolute; inset: 30px 48px auto; display: flex; justify-content: space-between; font-size: 20px; font-weight: 500 }
   nav b { font-size: 24px; font-weight: 600; letter-spacing: -.04em }
   nav span span { margin-left: 34px }
-  .shelf { position: absolute; inset: 590px 0 0; background: linear-gradient(180deg, #b9a2e2, #8f74c8) }
-  .shelf::before { content: ''; position: absolute; left: 120px; top: 14px; width: 530px; height: 60px; border-radius: 50%; background: radial-gradient(closest-side, #fff3dccc, #fff3dc00) }
-  .stem { position: absolute; left: 352px; top: 440px; width: 64px; height: 158px; background: linear-gradient(90deg, #3b2a63, #8a70c0 30%, #4a3478 62%, #2a1c4b) }
-  .foot { position: absolute; left: 294px; top: 582px; width: 180px; height: 34px; border-radius: 50%/60%; background: linear-gradient(90deg, #3b2a63, #8a70c0 30%, #4a3478 62%, #2a1c4b); box-shadow: 0 16px 30px -6px #2a1c4b99 }
-  .globe { position: absolute; left: 204px; top: 118px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle at 46% 46%, #fff 0, #fffaf0 34%, #ffeccb 62%, #f6cfa6 84%, #dca6a8 100%); box-shadow: 0 0 60px 16px #fff2d8cc, 0 0 190px 70px #ffeccb88 }
+  .shelf { position: absolute; inset: 590px 0 0; background: #cdbcf7 }
+  .stem { position: absolute; left: 352px; top: 440px; width: 64px; height: 158px; background: #17102b }
+  .foot { position: absolute; left: 294px; top: 582px; width: 180px; height: 34px; border-radius: 50%/60%; background: #17102b; box-shadow: 0 16px 30px -6px #2a1c4b99 }
+  .globe { position: absolute; left: 204px; top: 118px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #c9b3ff 0, #8d62f5 46%, #5a2be0 100%); box-shadow: 0 18px 50px -14px #5a2be066 }
   section { position: absolute; left: 740px; top: 158px; width: 470px }
   h1 { margin: 0 0 20px; font-size: 76px; font-weight: 500; line-height: .98; letter-spacing: -.055em }
   p { margin: 0; max-width: 20em }

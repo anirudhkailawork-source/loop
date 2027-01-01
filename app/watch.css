@@ -19,7 +19,9 @@
   min-height: 100dvh;
   letter-spacing: -0.006em;
   color: var(--ink);
-  background: radial-gradient(max(900px, 80vw) 640px at 50% -60px, #41298099 0, transparent 100%) no-repeat var(--paper);
+  background:
+    var(--grain),
+    radial-gradient(max(900px, 80vw) 640px at 50% -60px, #41298099 0, transparent 100%) no-repeat var(--paper);
 }
 body:has(> .theatre, > * > .theatre) {
   background: #0e091e;

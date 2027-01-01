@@ -187,7 +187,7 @@ const film = await writer(draw, { ...size, fps: 30, codec: 'vp9', bitrate: 1_800
 const { starts, length } = await develop([...one.shots, ...two.shots, ...three.shots], film, { ...size, fps: 30 });
 writeFileSync(join(out, 'film.webm'), await film.end());
 writeFileSync(join(out, 'film.jpg'), Buffer.from(one.shots[0].frames[0].jpg, 'base64'));
-writeFileSync('components/landing/film.json', JSON.stringify({ length, starts }) + '\n');
+writeFileSync('components/landing/film.json', `{ "length": ${length}, "starts": [${starts.join(', ')}] }\n`);
 console.log({ length, starts });
 await b.close();
 await draw.close();

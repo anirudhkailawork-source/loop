@@ -1,6 +1,6 @@
 /* The home page's second scene. Scrolling closes the ring. Where that is not supported, or less motion is asked for, it simply stands closed beside the three lines. */
 .dark-room {
-  background: #0e091e;
+  background: var(--grain) #0e091e;
   color: var(--light);
 }
 .closing-view {
@@ -93,6 +93,13 @@
   overflow: hidden;
   mask-image: linear-gradient(transparent, #000 46%);
 }
+.dawn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grain);
+  mask-image: linear-gradient(#000 55%, transparent 90%);
+}
 .dawn::before {
   content: '';
   position: absolute;
@@ -101,7 +108,7 @@
   width: 190vw;
   aspect-ratio: 2.6;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--specks) var(--paper);
   box-shadow:
     0 0 0 1px #fff,
     0 -4px 22px 4px #e3d4ff,
