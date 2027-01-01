@@ -15,7 +15,7 @@ export function Question({ ask, w, ready, onDone }: { ask: Ask; w: W; ready: boo
   const send = (choice: string | null) =>
     act(async () => {
       if (choice) setPicked(choice);
-      await call(`watch/${w.id}/answers${w.q()}`, 'POST', { ask: ask.id, choice, body });
+      await call(`watch/${w.id}/answers${w.q()}`, 'POST', { ask: ask.id, choice, body }, true);
       onDone('done');
     });
 

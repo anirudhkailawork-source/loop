@@ -5,8 +5,18 @@
 }
 .hero {
   padding-bottom: clamp(36px, 4vw, 60px);
-  background: linear-gradient(180deg, transparent 62%, var(--deep)), var(--silk);
+  background: #0e091e;
   color: var(--paper);
+}
+/* A ring of light on a dark, wet floor. The example hangs in front of it. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  height: max(100dvh, 620px);
+  background: url('/stage.jpg') center top / max(100vw, 1600px) auto no-repeat;
+  mask-image: linear-gradient(#000 78%, transparent);
 }
 .hero .top {
   position: relative;
@@ -46,36 +56,41 @@
 }
 .frame {
   --in: calc(var(--wide) - 2 * var(--edge));
-  padding: clamp(10px, 1.8dvh, 22px) 0 clamp(18px, 2vw, 28px);
-}
-.hero h1 span {
-  display: block;
-  font-size: clamp(30px, calc(var(--in) * 0.043), 60px);
-}
-/* The word everything is about: as wide as the frame, fading out behind the video that is waiting for it. */
-.hero h1 em {
-  display: block;
-  margin: 0.03em 0 0 -0.02em;
-  font-size: min(calc(var(--in) / 3.69), 39dvh); /* on a short screen the button below must stay in view */
-  line-height: 0.8;
-  white-space: nowrap;
-  background-image: linear-gradient(180deg, #e6def3 8%, #c4b1e6b0 50%, #c4b1e600 98%);
-}
-.show {
+  --head: min(calc(var(--in) * 0.108), 16.5dvh);
   position: relative;
   display: grid;
-  grid-template-columns: minmax(240px, 310px) minmax(0, 1fr);
-  align-items: end;
-  gap: clamp(28px, 4vw, 64px);
-  margin-top: calc(var(--in) * -0.066);
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: clamp(10px, 2.4dvh, 26px) 24px;
+  padding-top: clamp(8px, 2dvh, 24px);
 }
-.pitch {
-  padding-bottom: 34px;
+/* Two lines, pulled apart to both edges, so the picture stands between the words and the sky. */
+.hero h1 {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  font-size: var(--head);
+  line-height: 0.92;
+  white-space: nowrap;
 }
-.pitch .lead {
-  margin-bottom: 22px;
-  font-size: clamp(17px, 1.4vw, 20px);
+.hero h1 span:last-child {
+  justify-self: end;
+}
+.hero h1 em {
+  background-image: linear-gradient(180deg, #f1eafd 6%, #a98ae0 92%);
+}
+.hero .lead {
+  position: absolute;
+  left: 0;
+  top: 16%;
+  width: min(250px, 17vw);
+  font-size: clamp(16px, 1.35vw, 20px);
   text-wrap: pretty;
+}
+.hero .btn.large {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: calc(var(--head) * 0.46 - 28px);
 }
 
 .facts {
@@ -108,14 +123,17 @@
 }
 
 .demo {
-  --w: min(100%, max(480px, calc((100dvh - 330px - var(--in) * 0.13) * 16 / 9)));
+  --w: min(calc(var(--in) * 0.52), calc((100dvh - 168px - var(--head) * 1.84) * 16 / 9));
   --lift: none;
-  margin: 0 0 0 auto;
+  position: relative;
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 .demo .screen {
   box-shadow:
-    0 40px 90px -30px #000000b3,
-    0 0 0 6px #ffffff40;
+    0 50px 90px -20px #000000cc,
+    0 0 0 1px #ffffff4d,
+    0 0 0 7px #ffffff1f;
 }
 .demo .rail,
 .demo .pin-face,
@@ -126,10 +144,31 @@
   display: grid;
   place-items: center;
 }
-.demo-line {
-  margin-top: 8px;
-  text-align: center;
-  font-weight: 550;
+/* What the sender knows right now, beside the picture */
+.status {
+  position: absolute;
+  z-index: 5;
+  left: calc(100% - 46px);
+  top: 15%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: 290px;
+  padding: 12px 20px 12px 12px;
+  border: 1px solid #ffffff2e;
+  border-radius: 22px;
+  background: #241a42d9;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 50px -16px #000000b3;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #d9cdf0;
+}
+.status b {
+  display: block;
+  font-weight: 600;
+  color: var(--paper);
 }
 
 .demo .rail::before {
@@ -397,7 +436,9 @@ button.slip {
   justify-content: space-between;
   gap: 40px;
   padding: clamp(44px, 6vw, 84px) max(var(--edge), calc((100vw - var(--wide)) / 2 + var(--edge)));
-  background: var(--forest);
+  background:
+    linear-gradient(90deg, #0e091e 30%, transparent 75%),
+    url('/stage.jpg') 50% 62% / max(100vw, 1100px) auto #0e091e;
   color: var(--paper);
 }
 .foot .big {
@@ -417,7 +458,7 @@ button.slip {
   gap: 8px;
 }
 .foot h3 {
-  color: #c9cdb6;
+  color: var(--second);
 }
 .foot a {
   text-decoration: none;
@@ -445,23 +486,46 @@ button.slip {
   .morning li > div {
     min-height: 0;
   }
-  .show {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: 0;
+  /* The ring stands around the example, lower on the page. */
+  .hero::before {
+    height: 1000px;
+    background-position: center 300px;
+    background-size: 780px auto;
+    mask-image: linear-gradient(transparent 300px, #000 400px 70%, transparent);
   }
-  .pitch {
-    padding-bottom: 0;
+  .frame {
+    --head: min(calc(var(--in) * 0.149), 100px);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .hero h1 {
+    grid-row: 1;
+    width: 100%;
+  }
+  .hero .lead {
+    position: static;
+    width: auto;
+    max-width: 34em;
+  }
+  .hero .btn.large {
+    grid-column: 1;
+    grid-row: auto;
+    margin: 0 0 10px;
   }
   .demo {
     --w: 100%;
+    grid-row: 4;
+  }
+  .status {
+    position: static;
+    width: auto;
+    max-width: none;
+    margin-top: 14px;
   }
 }
 @media (max-width: 640px) {
   .wide-only {
     display: none;
-  }
-  .hero h1 span {
-    font-size: 9.4vw;
   }
   .demo .screen {
     min-height: 230px;

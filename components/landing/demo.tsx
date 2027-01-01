@@ -109,13 +109,13 @@ export function Demo() {
           ?
         </span>
       </div>
-      <p className="demo-line" aria-live="polite">
-        {step === 'asking'
-          ? 'The video waits for you.'
-          : choice
-            ? `Answered at ${clock(ASK_AT)}. Mira already knows.`
-            : 'An example. Keep watching.'}
-      </p>
+      <div className="status" data-step={step}>
+        <Face name="Mira Sen" size={38} />
+        <p aria-live="polite">
+          <b>{choice ? `You chose ${choice.toLowerCase()}` : step === 'asking' ? 'Mira is waiting for you' : 'Mira needs an answer'}</b>
+          {choice ? 'Mira already knows.' : step === 'asking' ? 'Pick one. The video goes on.' : `Her question comes at ${clock(ASK_AT)}.`}
+        </p>
+      </div>
     </div>
   );
 }

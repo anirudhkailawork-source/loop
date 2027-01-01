@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readRange } from '../lib/byte-range.ts';
-import { clock } from '../lib/call.ts';
+import { call, clock } from '../lib/call.ts';
 import { keepInside, withoutSilenced } from '../lib/cut.ts';
 
 test('no range, or one that cannot be read, means the whole file', () => {
@@ -39,4 +39,17 @@ test('silenced words leave the transcript, neighbours stay', () => {
 });
 test('the clock reads like a clock', () => {
   assert.deepEqual([-5, 0, 8000, 61_500, 3_661_000].map(clock), ['0:00', '0:00', '0:08', '1:01', '1:01:01']);
+});
+
+test('a silent connection is tried again, but only when repeating is safe', async t => {
+  let asked = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++asked === 1) throw new DOMException('silent', 'TimeoutError');
+    return Response.json({ ok: true });
+  });
+  assert.deepEqual(await call('watch/x/answers', 'POST', {}, true), { ok: true });
+  assert.equal(asked, 2);
+  asked = 0;
+  await assert.rejects(call('videos', 'POST', {}), /took too long/);
+  assert.equal(asked, 1);
 });

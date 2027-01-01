@@ -18,7 +18,7 @@
   --shade-3: color-mix(in srgb, var(--ink) 48%, transparent);
   --night: color-mix(in srgb, #1d1430 82%, transparent);
   --glass: color-mix(in srgb, var(--card) 60%, transparent);
-  --silk: url('/streaks.jpg') center / cover #3a2a5c;
+  --silk: url('/stage.jpg') 50% 22% / cover #1a1030;
   --r: 16px;
   color-scheme: light;
 }

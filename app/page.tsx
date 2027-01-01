@@ -35,21 +35,20 @@ export default async function Page() {
           </nav>
         </header>
         <div className="frame">
+          <p className="lead">
+            Record your screen and pin a question to the moment it matters. The video stops there and waits for a reply.
+          </p>
+          <Demo />
           <h1 className="big">
-            <span>Send a video. Get an</span> <em>answer.</em>
+            <span>Send a video.</span>{' '}
+            <span>
+              Get an <em>answer.</em>
+            </span>
           </h1>
-          <div className="show">
-            <div className="pitch">
-              <p className="lead">
-                Record your screen and pin a question to the moment it matters. The video stops there and waits for a reply.
-              </p>
-              <Link className="btn large" href={record}>
-                <Ic n="rec" />
-                Record your first video
-              </Link>
-            </div>
-            <Demo />
-          </div>
+          <Link className="btn large" href={record}>
+            <Ic n="rec" />
+            Record your first video
+          </Link>
         </div>
         <Facts />
       </section>

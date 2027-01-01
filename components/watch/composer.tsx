@@ -16,7 +16,9 @@ export function Composer({ w, now }: { w: W; now: number }) {
   const send = (e: React.FormEvent) => {
     e.preventDefault();
     void act(async () => {
-      await call(`watch/${w.id}/comments${w.q()}`, 'POST', { body, at_ms: Math.round(moment ?? now), ...(askName ? { name } : {}) });
+      // The comment brings its own id, so sending it twice still leaves one.
+      const comment = { id: crypto.randomUUID(), body, at_ms: Math.round(moment ?? now), ...(askName ? { name } : {}) };
+      await call(`watch/${w.id}/comments${w.q()}`, 'POST', comment, true);
       setBody('');
       setMoment(null);
       await w.refresh();

@@ -417,7 +417,7 @@
   align-items: end;
   overflow: auto;
   padding: clamp(16px, 4cqw, 48px);
-  background: var(--silk);
+  background: url('/stage.jpg') 0 12% / 150% auto #0e091e; /* the ring stands to the right of the words */
   animation: fade 0.3s;
 }
 .ask form,
@@ -488,7 +488,7 @@
 }
 .ask.closed {
   place-items: center;
-  background: var(--silk);
+  background: radial-gradient(circle, #43277c, #120b26 75%);
 }
 .ask.closed > * {
   grid-area: 1 / 1;

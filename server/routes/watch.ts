@@ -57,7 +57,13 @@ export const watch: Routes = {
     await limit(`cmt:${visit.user?.id ?? visit.view}`, 40, 600);
     const input = await body(
       c,
-      z.object({ body: text(2000), at_ms: ms, parent: z.string().nullable().default(null), name: text(60).optional() }),
+      z.object({
+        id: z.uuid().optional(),
+        body: text(2000),
+        at_ms: ms,
+        parent: z.string().nullable().default(null),
+        name: text(60).optional(),
+      }),
     );
     if (input.name && visit.view && !visit.user) await sql`update loop.views set viewer=${input.name} where id=${visit.view} and viewer=''`; // a guest gives a name once, with the first comment
     if (input.parent) {
@@ -66,7 +72,7 @@ export const watch: Routes = {
       if (!comment) throw new Fail(404, 'Not found');
     }
     const name = await authorOf(visit);
-    await sql`insert into loop.comments(video_id,parent_id,user_id,author,body,at_ms) values(${visit.video.id},${input.parent},${visit.user?.id ?? null},${name},${input.body},${Math.min(input.at_ms, visit.video.duration_ms)})`;
+    await sql`insert into loop.comments(id,video_id,parent_id,user_id,author,body,at_ms) values(${input.id ?? crypto.randomUUID()},${visit.video.id},${input.parent},${visit.user?.id ?? null},${name},${input.body},${Math.min(input.at_ms, visit.video.duration_ms)}) on conflict(id) do nothing`;
   },
   'PATCH comments/:comment': async c => {
     const user = await me();

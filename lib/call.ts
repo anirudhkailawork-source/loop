@@ -7,18 +7,30 @@ export class ApiError extends Error {
   }
 }
 const WAIT_MS = 25_000;
-/** All API calls go through here, so every error reaches the person as a readable sentence. */
-export async function call<T = unknown>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  let r: Response;
-  try {
-    r = await fetch(`/api/${path}`, {
-      method,
-      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(WAIT_MS),
-    });
-  } catch (e) {
-    if (e instanceof Error && e.name === 'TimeoutError') throw new ApiError(0, 'Loop took too long to answer. Please try again.');
+const SAFE_WAIT_MS = [5_000, 8_000, 12_000];
+/**
+ * All API calls go through here, so every error reaches the person as a readable sentence.
+ * Reading, and anything marked `repeatable`, is tried again when a connection goes silent. The server must treat a repeat as the same request.
+ */
+export async function call<T = unknown>(path: string, method = 'GET', body?: unknown, repeatable = method === 'GET'): Promise<T> {
+  const waits = repeatable ? SAFE_WAIT_MS : [WAIT_MS];
+  let r: Response | undefined;
+  let problem: unknown;
+  for (const wait of waits)
+    try {
+      r = await fetch(`/api/${path}`, {
+        method,
+        headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(wait),
+      });
+      break;
+    } catch (e) {
+      problem = e;
+    }
+  if (!r) {
+    if (problem instanceof Error && problem.name === 'TimeoutError')
+      throw new ApiError(0, 'Loop took too long to answer. Please try again.');
     throw new ApiError(0, 'You seem to be offline. Check your connection and try again.');
   }
   const j = await r.json().catch(() => ({}));

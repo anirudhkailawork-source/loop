@@ -177,13 +177,8 @@ try {
     });
     await a.click('text=Start here');
     a.on('dialog', x => x.accept());
-    await a.click('text=Apply changes');
-    for (let i = 0; i < 60; i++) {
-      await a.waitForTimeout(700);
-      const r = await api(a, `watch/${id}`).catch(() => null);
-      if (r?.j?.video?.duration_ms < e1 - 1500) break;
-    }
-    await a.waitForTimeout(1500);
+    // the page reloads itself once the new version is saved
+    await Promise.all([a.waitForEvent('load', { timeout: 45000 }), a.click('text=Apply changes')]);
     const d3 = (await api(a, `watch/${id}`)).j;
     ok(
       'trim made a shorter video and moved the question',
