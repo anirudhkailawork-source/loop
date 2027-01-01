@@ -25,19 +25,20 @@ export const shop = (
 <section><h1>Light for slow mornings</h1><p>A hand-blown glass globe that wakes up before you do.</p><p class="price">\u20ac140</p><span class="buy">Buy now</span>${note}</section>
 <svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1-4 7z" fill="${INK}" stroke="#fff" stroke-width="1.5"/></svg>`;
 
-/** Moves the pointer over the page, and later tries the button in light and dark. `t` runs from 0 to 1. */
-export const play = (page, i, n) =>
+/** Moves the pointer over the page, and later tries the button in light and dark. Once one is picked, the button jumps and keeps it. */
+export const play = (page, i, n, picked = '', since = 0) =>
   page.evaluate(
-    ([i, n, ink, paper]) => {
+    ([i, n, ink, paper, picked, since]) => {
       const t = i / n,
         e = 1 - (1 - Math.min(1, t * 1.8)) ** 2,
-        light = t > 0.42 && i % 28 < 14,
+        light = picked ? picked === 'Light' : t > 0.42 && i % 28 < 14,
         buy = document.querySelector('.buy'),
         hand = document.querySelector('svg');
       hand.style.left = `${300 + e * 560 + Math.sin(i / 8) * 12}px`;
       hand.style.top = `${560 - e * 70 + Math.cos(i / 10) * 10}px`;
       buy.style.background = light ? paper : ink;
       buy.style.color = light ? ink : paper;
+      buy.style.scale = picked ? 1.12 + 0.3 * Math.exp(-since / 4) * Math.sin(since / 1.6) : 1;
     },
-    [i, n, INK, PAPER],
+    [i, n, INK, PAPER, picked, since],
   );

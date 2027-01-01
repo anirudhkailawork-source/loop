@@ -1,4 +1,4 @@
-// The rest of the features, in a real browser. PART=starts|nomic|screen|edit|team. Usage: node tests/features.mjs [address] [screenshot folder]
+// The rest of the features, in a real browser. PART=starts|nomic|basics|screen|edit|team. Usage: node tests/features.mjs [address] [screenshot folder]
 import { chromium } from 'playwright';
 import { mkdirSync, statSync } from 'node:fs';
 const U = process.argv[2] || 'http://localhost:3000',
@@ -129,6 +129,51 @@ const parts = {
     await a.waitForURL('**/v/**', { timeout: 40000 });
     await a.waitForFunction(() => document.querySelector('video')?.readyState >= 1);
     ok('a silent recording plays', (await a.evaluate(() => document.querySelector('video').duration)) > 1);
+  },
+  async basics() {
+    const a = await page();
+    await signup(a, 'Ravi Again', '/record');
+    await a.waitForURL('**/record');
+    await a.fill('.lobby textarea', 'Second take');
+    await a.click('.lobby-go button');
+    await a.waitForSelector('[data-stop]', { timeout: 30000 });
+    await a.waitForTimeout(6000);
+    await a.click('.deck .menu-box summary');
+    await a.click('text=Start over');
+    await a.waitForSelector('.countdown');
+    await a.waitForSelector('[data-stop]', { timeout: 30000 });
+    await a.waitForTimeout(3000);
+    await a.click('[data-stop]');
+    await a.waitForURL('**/v/**', { timeout: 40000 });
+    const id = a.url().match(/v\/([0-9a-f-]+)/)[1];
+    const { video } = (await api(a, `watch/${id}`)).j;
+    ok('starting over keeps only the second take', video.duration_ms > 2000 && video.duration_ms < 5500, video.duration_ms);
+    await a.waitForFunction(() => document.querySelector('video')?.readyState >= 2);
+    const sound = await a.evaluate(async () => {
+      const file = await (await fetch(document.querySelector('video').src)).arrayBuffer();
+      const heard = (await new AudioContext().decodeAudioData(file)).getChannelData(0);
+      return Math.max(...heard.slice(0, 96000).map(Math.abs));
+    });
+    ok('the second take has sound', sound > 0.01, sound);
+    const { token } = (await api(a, `videos/${id}/insights`)).j.links[0];
+    await a.goto(`${U}/home`);
+    await a.waitForSelector('.video-card');
+    ok('the first take is gone from the library', (await a.locator('.video-card').count()) === 1);
+
+    await a.goto(`${U}/record`);
+    await a.click('.menu-box summary');
+    const mics = a.locator('.device select option');
+    await mics.nth(1).waitFor({ state: 'attached', timeout: 8000 });
+    ok('the microphone can be chosen', (await mics.count()) > 2);
+
+    const g = await page();
+    await g.goto(`${U}/s/${token}`);
+    await g.click('[data-play]');
+    await g.click('[aria-label="Heart"]');
+    await g.waitForSelector('.timeline .reaction');
+    ok('a viewer reacts with one tap, without a name', await g.locator('.reacted').isVisible());
+    const got = (await api(a, `watch/${id}`)).j.comments;
+    ok('the reaction reaches the owner', got.length === 1 && got[0].body === '💜', JSON.stringify(got));
   },
   async screen() {
     const a = await page();

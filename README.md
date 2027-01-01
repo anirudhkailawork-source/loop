@@ -18,7 +18,7 @@ Sending a video is easy. Finding out whether anyone watched it, and what they de
 - **A separate link per person,** with a password, end date, view limit, name request, comment and download rules. Turning a link off also stops a video that is already playing.
 - **New take, same link.** Record again and links you already sent play the new version.
 - **Ask for a video.** Someone without an account can record one for you.
-- Also: pause, camera bubble, floating controls, chapters, comments that surface while the video plays, replies, speed, captions and transcript search (Chrome's speech service, off by default), viewer insights, folders, workspaces and roles, embeds, downloads, copy everything as text.
+- Also: pause, start over, microphone and camera choice, one-tap reactions, camera bubble, floating controls, chapters, comments that surface while the video plays, replies, speed, captions and transcript search (Chrome's speech service, off by default), viewer insights, folders, workspaces and roles, embeds, downloads, copy everything as text.
 
 ## How it looks
 

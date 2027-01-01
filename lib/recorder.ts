@@ -246,9 +246,10 @@ export class Recorder {
     if (t <= this.lastT + 0.005) return;
     this.lastT = t;
     this.busy++;
-    this.pic
+    const pic = this.pic;
+    pic
       .add(t, 1 / 24)
-      .catch(e => this.fail(e))
+      .catch(e => pic === this.pic && this.fail(e))
       .finally(() => {
         this.busy--;
       });
@@ -299,15 +300,29 @@ export class Recorder {
     });
     this.out.addVideoTrack(this.pic, { frameRate: 24 });
     if (this.mixed && (await canEncodeAudio('opus'))) {
-      this.snd = new MediaStreamAudioTrackSource(this.mixed as MediaStreamAudioTrack, { codec: 'opus', bitrate: 96_000 });
-      this.snd.errorPromise.catch(e => this.fail(e));
-      this.out.addAudioTrack(this.snd);
+      this.snd = new MediaStreamAudioTrackSource(this.mixed.clone() as MediaStreamAudioTrack, { codec: 'opus', bitrate: 96_000 }); // a copy, so a second take still has sound
+      const snd = this.snd;
+      snd.errorPromise.catch(e => snd === this.snd && this.fail(e));
+      this.out.addAudioTrack(snd);
     }
     await this.out.start();
     this.t0 = performance.now();
     this.lost = 0;
     this.state = 'live';
     this.onChange();
+  }
+  /** Throws this take away. The screen, camera, microphone and covers stay ready for the next one. */
+  async reset() {
+    const { out } = this;
+    this.state = 'setup';
+    this.out = this.pic = this.snd = null;
+    this.uploader?.drop();
+    this.uploader = this.up = this.poster = this.failed = null;
+    this.posterAsked = false;
+    this.lastT = this.hush = -1;
+    for (const notes of [this.rewind, this.asks, this.chapters, this.quiet]) notes.length = 0;
+    this.onChange();
+    await out?.cancel().catch(() => {});
   }
   pause() {
     if (this.state !== 'live') return;

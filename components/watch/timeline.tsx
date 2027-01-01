@@ -1,5 +1,6 @@
 'use client';
 import { clock } from '@/lib/call';
+import { isReaction } from '@/lib/reactions';
 import { Face } from './face';
 import type { Ask, Comment } from '@/lib/types';
 import type { W } from './use-watch';
@@ -64,7 +65,7 @@ export function Timeline({ w, now, length, answered, onSeek, onAsk, onComment }:
             aria-label={`${c.author} at ${clock(c.at_ms)}: ${c.body}`}
             onClick={() => onComment(c)}
           >
-            <Face name={c.author} size={28} />
+            {isReaction(c) ? <span className="face reaction">{c.body}</span> : <Face name={c.author} size={28} />}
           </button>
         ))}
       {asks.map(a => (

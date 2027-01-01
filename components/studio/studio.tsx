@@ -83,6 +83,7 @@ export function Studio(props: StudioProps) {
                           <button onClick={s.actions.camera}>{s.rec!.showCamera ? 'Hide my camera' : 'Show my camera'}</button>
                         )}
                         {!request && <button onClick={s.actions.chapter}>Mark step {s.rec!.chapters.length + 1}</button>}
+                        {!request && <button onClick={() => void s.actions.startOver()}>Start over</button>}
                         {float.can && <button onClick={() => void float.open()}>Float the controls</button>}
                       </Menu>
                     </div>

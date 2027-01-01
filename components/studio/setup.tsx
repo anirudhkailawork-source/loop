@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import { Menu } from '../menu';
 import { Icon } from '../watch/icon';
 import type { Choices, Request, Studio } from './use-studio';
@@ -8,6 +9,7 @@ export function Setup({ s, request }: { s: Studio; request?: Request }) {
   const { choices: c, can } = s;
   const flip = (k: keyof Choices) => s.setChoices({ ...c, [k]: !c[k] });
   const nothing = !c.screen && !c.camera;
+  const devices = useDevices();
   return (
     <form
       className="player"
@@ -79,6 +81,18 @@ export function Setup({ s, request }: { s: Studio; request?: Request }) {
         </div>
         <span className="grow" />
         <Menu label="Recording settings" up stay>
+          {c.mic && (
+            <Device label="Microphone" kind="audioinput" devices={devices} id={c.micId} onPick={micId => s.setChoices({ ...c, micId })} />
+          )}
+          {c.camera && (
+            <Device
+              label="Camera"
+              kind="videoinput"
+              devices={devices}
+              id={c.cameraId}
+              onPick={cameraId => s.setChoices({ ...c, cameraId })}
+            />
+          )}
           {c.screen && (
             <label className="c">
               <input type="checkbox" checked={c.sound} onChange={() => flip('sound')} />
@@ -107,6 +121,45 @@ export function Setup({ s, request }: { s: Studio; request?: Request }) {
         </p>
       )}
     </form>
+  );
+}
+
+/** The browser tells us their names only after you have allowed a microphone or camera once. */
+function useDevices() {
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
+  useEffect(() => {
+    const media = navigator.mediaDevices;
+    if (!media) return;
+    const look = () =>
+      void media.enumerateDevices().then(
+        all => setDevices(all.filter(d => d.label && d.deviceId !== 'default' && d.deviceId !== 'communications')),
+        () => {},
+      );
+    look();
+    media.addEventListener('devicechange', look);
+    return () => media.removeEventListener('devicechange', look);
+  }, []);
+  return devices;
+}
+
+type DeviceProps = { label: string; kind: MediaDeviceKind; devices: MediaDeviceInfo[]; id: string; onPick: (id: string) => void };
+
+/** Only worth showing when there is something to choose. */
+function Device({ label, kind, devices, id, onPick }: DeviceProps) {
+  const found = devices.filter(d => d.kind === kind);
+  if (found.length < 2) return null;
+  return (
+    <label className="device">
+      {label}
+      <select value={id} onChange={e => onPick(e.target.value)}>
+        <option value="">Chosen by your browser</option>
+        {found.map(d => (
+          <option key={d.deviceId} value={d.deviceId}>
+            {d.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

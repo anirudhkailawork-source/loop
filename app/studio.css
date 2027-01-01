@@ -5,6 +5,9 @@
   gap: clamp(14px, 2.6cqw, 30px);
   padding: clamp(18px, 4cqw, 48px);
 }
+.world.lobby {
+  background: var(--glow);
+}
 .lobby h1,
 .lobby textarea {
   font-size: clamp(38px, 11.4cqw, 142px);

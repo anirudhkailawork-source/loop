@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clock } from '@/lib/call';
+import { isReaction } from '@/lib/reactions';
 import { PixelRing } from '../ring';
 import { Composer } from './composer';
 import { Face } from './face';
@@ -190,7 +191,7 @@ export function Player({ w, canAnswer, registered = true, cover = true, overlay 
           </button>
         )}
         {speaking && !ask && (
-          <div className="bubble" key={speaking.id} role="status">
+          <div className="bubble" key={speaking.id} role="status" data-reaction={isReaction(speaking)}>
             <Face name={speaking.author} size={34} />
             <p>
               <b>{speaking.author}</b>

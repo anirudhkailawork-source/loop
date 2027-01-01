@@ -10,7 +10,16 @@ import { USES } from '@/lib/uses';
 export type Phase = 'setup' | 'ready' | 'count' | 'live' | 'saving' | 'sent';
 export type Request = { token: string; title: string; message: string; from: string };
 export type StudioProps = { workspace?: string; use?: string; again?: { id: string; title: string } | null; request?: Request };
-export type Choices = { screen: boolean; camera: boolean; mic: boolean; sound: boolean; hd: boolean; transcript: boolean };
+export type Choices = {
+  screen: boolean;
+  camera: boolean;
+  mic: boolean;
+  sound: boolean;
+  hd: boolean;
+  transcript: boolean;
+  cameraId: string;
+  micId: string;
+};
 
 /** Where a recording goes. Only your own new videos come with a link. */
 type NewUpload = Upload & { video: string; link?: string };
@@ -32,7 +41,16 @@ const nameless = () =>
 export function useStudio({ workspace, again, request, use }: StudioProps) {
   const start = USES.find(x => x.id === use);
   const [phase, setPhase] = useState<Phase>('setup');
-  const [choices, setChoices] = useState<Choices>({ screen: true, camera: false, mic: true, sound: false, hd: false, transcript: false });
+  const [choices, setChoices] = useState<Choices>({
+    screen: true,
+    camera: false,
+    mic: true,
+    sound: false,
+    hd: false,
+    transcript: false,
+    cameraId: '',
+    micId: '',
+  });
   const [can, setCan] = useState({ screen: true, transcript: false });
   const [title, setTitle] = useState(again?.title ?? start?.title ?? '');
   const [guest, setGuest] = useState('');
@@ -139,8 +157,8 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
       rec.current?.dispose();
       const r = await Recorder.open({
         screen: choices.screen,
-        camera: choices.camera ? '' : null,
-        mic: choices.mic ? '' : null,
+        camera: choices.camera ? choices.cameraId : null,
+        mic: choices.mic ? choices.micId : null,
         sound: choices.sound && choices.screen,
         height: choices.hd ? 1080 : 720,
       });
@@ -164,6 +182,25 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
     rec.current?.dispose();
     rec.current = null;
     go('setup');
+  };
+
+  /** Throws this take away and counts down again, with the same screen, camera and microphone. */
+  const startOver = async () => {
+    const r = rec.current;
+    const u = upload.current;
+    if (!r || !u || now.current !== 'live') return;
+    r.pause();
+    if (!confirm('Throw this take away and start again?')) return r.resume();
+    listener.current?.stop();
+    listener.current = null;
+    upload.current = null;
+    setLink('');
+    setNet({ pendingBytes: 0, offline: false, error: undefined });
+    go('count');
+    await r.reset();
+    void backup.clear(u.asset);
+    if (!again) void call(`videos/${u.video}`, 'DELETE').catch(() => {}); // if this fails, it waits in the library as an unfinished recording
+    await record();
   };
 
   const stop = async () => {
@@ -198,6 +235,7 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
     record,
     back,
     stop,
+    startOver,
     pause: () => {
       const r = rec.current;
       if (r) {

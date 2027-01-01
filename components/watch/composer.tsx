@@ -1,11 +1,12 @@
 'use client';
 import { useState } from 'react';
 import { call, clock } from '@/lib/call';
+import { REACTIONS } from '@/lib/reactions';
 import { useAct } from '../bits';
 import { Icon } from './icon';
 import type { W } from './use-watch';
 
-/** One line to speak at this moment. A guest is asked for a name once, together with the first comment. */
+/** One line to speak at this moment, or one tap to react. A guest is asked for a name once, together with the first comment. */
 export function Composer({ w, now }: { w: W; now: number }) {
   const [body, setBody] = useState('');
   const [name, setName] = useState('');
@@ -24,6 +25,13 @@ export function Composer({ w, now }: { w: W; now: number }) {
       await w.refresh();
     });
   };
+
+  const react = (face: string) =>
+    act(async () => {
+      const at_ms = Math.round((w.video.current?.currentTime ?? 0) * 1000);
+      await call(`watch/${w.id}/comments${w.q()}`, 'POST', { id: crypto.randomUUID(), body: face, at_ms }, true);
+      await w.refresh();
+    });
 
   return (
     <form className="composer" onSubmit={send}>
@@ -53,9 +61,19 @@ export function Composer({ w, now }: { w: W; now: number }) {
           onChange={e => setName(e.target.value)}
         />
       )}
-      <button className="round" aria-label="Post comment" disabled={busy || !body.trim() || (askName && !name.trim())}>
-        <Icon name="send" />
-      </button>
+      {body ? (
+        <button className="round" aria-label="Post comment" disabled={busy || !body.trim() || (askName && !name.trim())}>
+          <Icon name="send" />
+        </button>
+      ) : (
+        <span className="reactions">
+          {REACTIONS.map(r => (
+            <button type="button" key={r.face} aria-label={r.name} title={r.name} disabled={busy} onClick={() => void react(r.face)}>
+              {r.face}
+            </button>
+          ))}
+        </span>
+      )}
       {error && (
         <p className="composer-error" role="alert">
           {error}

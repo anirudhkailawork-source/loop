@@ -206,27 +206,30 @@
   padding: clamp(60px, 8vw, 120px) 0;
   scroll-margin-top: 20px;
 }
+.landing main h2 {
+  color: var(--dark);
+}
 .mishaps {
   margin: 0;
+  color: var(--dark);
 }
+/* Trouble and help read as one line. */
 .mishaps > div {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 5fr 7fr;
   align-items: baseline;
   gap: 8px 24px;
   padding: clamp(20px, 2.4vw, 34px) 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid color-mix(in srgb, var(--dark) 18%, transparent);
 }
 .mishaps dt {
-  font-size: clamp(25px, 2.5vw, 38px);
+  font-size: clamp(25px, 2.2vw, 34px);
   letter-spacing: -0.04em;
 }
 .mishaps dd {
-  max-width: 34ch;
   margin: 0;
-  font-size: clamp(18px, 1.5vw, 22px);
+  font-size: clamp(18px, 1.55vw, 22px);
   line-height: 1.4;
-  color: var(--dim);
 }
 
 .foot {
@@ -236,10 +239,7 @@
   justify-content: space-between;
   gap: 40px;
   padding: clamp(44px, 6vw, 84px) max(var(--edge), calc((100vw - var(--wide)) / 2 + var(--edge)));
-  background:
-    var(--grain),
-    linear-gradient(90deg, #0e091e 30%, transparent 75%),
-    url('/stage.jpg') 50% 62% / max(100vw, 1100px) auto #0e091e;
+  background: var(--grain), radial-gradient(70% 130% at 62% 100%, #6a45ff 0, #43209fcc 42%, transparent 100%), #0e091e;
   color: var(--paper);
 }
 .foot .big {

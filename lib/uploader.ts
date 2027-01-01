@@ -122,6 +122,11 @@ export class Uploader {
   private report(offline: boolean) {
     this.onState?.({ pendingBytes: this.pending, offline, error: this.error?.message });
   }
+  /** Gives up on purpose: nothing more is sent and nobody is told. */
+  drop() {
+    this.onState = undefined;
+    this.error = new Error('Thrown away');
+  }
   /** Waits until every byte is safely stored. */
   async finish() {
     this.ending = true;

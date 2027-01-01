@@ -6,11 +6,13 @@ import { Face } from '../watch/face';
 
 const LENGTH = 14000;
 const ASK_AT = 8200;
+/** The film holds both endings: dark first, light right behind it. */
+const LIGHT_LATER = 5700;
 const BUBBLE_MS = 3000;
 const SAID = [
   { name: 'Jonas Weber', at: 1200, text: 'The headline finally breathes. Keep it.' },
   { name: 'Priya Nair', at: 4800, text: 'Can the price sit closer to the button?' },
-  { name: 'Tom Okafor', at: 10300, text: 'Dark for me too.' },
+  { name: 'Tom Okafor', at: 10300, text: '' }, // he agrees with whatever you pick
 ];
 
 /** The product, playing. It stops at the question and really waits for the visitor. */
@@ -19,8 +21,8 @@ export function Demo() {
   const [now, setNow] = useState(0);
   const [step, setStep] = useState<'playing' | 'asking' | 'closing' | 'answered'>('playing');
   const [choice, setChoice] = useState('');
-  const live = useRef(step);
-  live.current = step;
+  const live = useRef({ step, skip: 0 });
+  live.current = { step, skip: choice === 'Light' ? LIGHT_LATER : 0 };
 
   useEffect(() => {
     let frame = 0;
@@ -28,13 +30,14 @@ export function Demo() {
       frame = requestAnimationFrame(tick);
       const x = video.current;
       if (!x) return;
-      const t = x.currentTime * 1000;
+      const { step, skip } = live.current;
+      const t = Math.max(x.currentTime * 1000 - skip, step === 'playing' ? 0 : ASK_AT);
       setNow(t);
-      if (live.current === 'playing' && t >= ASK_AT) {
+      if (step === 'playing' && t >= ASK_AT) {
         x.pause();
         setStep('asking');
       }
-      if (live.current === 'answered' && x.ended) {
+      if (step === 'answered' && (x.ended || t >= LENGTH - 100)) {
         setStep('playing');
         setChoice('');
         x.currentTime = 0;
@@ -48,6 +51,7 @@ export function Demo() {
   const answer = (o: string) => {
     setChoice(o);
     setStep('closing');
+    video.current!.currentTime = (ASK_AT + 100 + (o === 'Light' ? LIGHT_LATER : 0)) / 1000;
     setTimeout(() => {
       setStep('answered');
       void video.current?.play();
@@ -75,7 +79,7 @@ export function Demo() {
             <Face name={speaking.name} size={34} />
             <p>
               <b>{speaking.name}</b>
-              {speaking.text}
+              {speaking.text || `${choice} for me too.`}
             </p>
           </div>
         )}
@@ -113,7 +117,11 @@ export function Demo() {
         <Face name="Mira Sen" size={38} />
         <p aria-live="polite">
           <b>{choice ? `You chose ${choice.toLowerCase()}` : step === 'asking' ? 'Mira is waiting for you' : 'Mira needs an answer'}</b>
-          {choice ? 'Mira already knows.' : step === 'asking' ? 'Pick one. The video goes on.' : `Her question comes at ${clock(ASK_AT)}.`}
+          {choice
+            ? `The button is ${choice.toLowerCase()} now.`
+            : step === 'asking'
+              ? 'Pick one. The video goes on.'
+              : `Her question comes at ${clock(ASK_AT)}.`}
         </p>
       </div>
     </div>

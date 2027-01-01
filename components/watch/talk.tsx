@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { ago, call, clock } from '@/lib/call';
+import { isReaction, REACTIONS } from '@/lib/reactions';
 import { useAct } from '../bits';
 import { Face } from './face';
 import type { Comment } from '@/lib/types';
@@ -16,14 +17,36 @@ const jump = (w: W, ms: number) => {
 /** The whole conversation under the video. */
 export function Talk({ w }: { w: W }) {
   const { comments } = w.data;
-  const roots = comments.filter(c => !c.parent_id);
-  if (!roots.length) return <p className="talk-empty">Nobody has said anything yet. Pause where it matters and be the first.</p>;
+  const roots = comments.filter(c => !c.parent_id && !isReaction(c));
+  if (!comments.length) return <p className="talk-empty">Nobody has said anything yet. Pause where it matters and be the first.</p>;
   return (
-    <ul className="talk">
-      {roots.map(c => (
-        <Thread key={c.id} w={w} comment={c} replies={comments.filter(r => r.parent_id === c.id)} />
+    <>
+      <Reacted w={w} />
+      {roots.length > 0 && (
+        <ul className="talk">
+          {roots.map(c => (
+            <Thread key={c.id} w={w} comment={c} replies={comments.filter(r => r.parent_id === c.id)} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** How often each reaction was given. A tap goes to the first one. */
+function Reacted({ w }: { w: W }) {
+  const given = REACTIONS.map(r => ({ ...r, by: w.data.comments.filter(c => isReaction(c) && c.body === r.face) })).filter(
+    r => r.by.length,
+  );
+  if (!given.length) return null;
+  return (
+    <p className="reacted">
+      {given.map(r => (
+        <button key={r.face} title={r.by.map(c => `${c.author} at ${clock(c.at_ms)}`).join(', ')} onClick={() => jump(w, r.by[0].at_ms)}>
+          {r.face} <b>{r.by.length}</b>
+        </button>
       ))}
-    </ul>
+    </p>
   );
 }
 
