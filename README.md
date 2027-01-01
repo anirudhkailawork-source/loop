@@ -91,4 +91,4 @@ Reminders for people who have not answered, AI summaries of the answers, and a S
 
 ## Built with Claude Code
 
-I directed the product and built it with Claude Code. `.claude-logs/` holds the session log for the main build, with passwords, keys, email addresses and private messages removed.
+I directed the product and built it with Claude Code. `.claude-logs/` holds the session log for the main build and selected parts of the redesign session, with passwords, keys, email addresses and private messages removed.
