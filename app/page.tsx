@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Ic, Logo } from '@/components/bits';
+import { Closing } from '@/components/landing/closing';
 import { Demo } from '@/components/landing/demo';
 import { Reasons } from '@/components/landing/reasons';
 import { Facts, Questions, Timeline } from '@/components/landing/story';
@@ -53,17 +54,25 @@ export default async function Page() {
         <Facts />
       </section>
 
+      <Closing />
+
       <main>
         <section>
-          <h2 className="big">Made for the things that go wrong</h2>
+          <h2>
+            Made for the things <span>that go wrong.</span>
+          </h2>
           <Reasons />
         </section>
         <section id="how">
-          <h2 className="big">A decision before lunch</h2>
+          <h2>
+            A decision <span>before lunch.</span>
+          </h2>
           <Timeline />
         </section>
         <section id="questions">
-          <h2 className="big">Questions</h2>
+          <h2>
+            Questions, <span>answered.</span>
+          </h2>
           <Questions />
         </section>
       </main>

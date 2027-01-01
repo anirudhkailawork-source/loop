@@ -1,0 +1,209 @@
+/* The home page's second scene. Scrolling closes the ring. Where that is not supported, or less motion is asked for, it simply stands closed beside the three lines. */
+.closing {
+  background: #0e091e;
+  color: var(--light);
+}
+.closing-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(44vw, 72dvh, 620px);
+  align-items: center;
+  gap: 4vw;
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 90px) var(--edge);
+}
+.closing ol {
+  display: grid;
+  gap: 44px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.closing li,
+.landing main h2 {
+  font-size: clamp(36px, 5.2vw, 84px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.closing li span,
+.landing main h2 span {
+  display: block;
+  color: #a79bc0;
+}
+.landing main h2 span {
+  color: #7d806f;
+}
+.halo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #40307a66, #40307a33 62%, transparent 92%);
+}
+.halo > svg {
+  width: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+.halo circle {
+  fill: none;
+  stroke-linecap: round;
+}
+.halo-path {
+  stroke: #ffffff14;
+  stroke-width: 2;
+}
+.halo-line {
+  stroke: #fff;
+  stroke-width: 3.5;
+}
+.halo-glow {
+  stroke: #9a6bff;
+  stroke-width: 12;
+  filter: blur(9px);
+}
+.halo-glow.wide {
+  stroke: #7a4fd6;
+  stroke-width: 34;
+  filter: blur(26px);
+}
+.halo b {
+  position: absolute;
+  font-size: clamp(44px, 7vw, 104px);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.halo b:not(:last-child) {
+  display: none;
+}
+.halo b svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  transform: none;
+}
+
+/* The dark ends at a lit horizon, and the page carries on in daylight. */
+.dawn {
+  position: relative;
+  height: clamp(190px, 23vw, 350px);
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 46%);
+}
+.dawn::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 190vw;
+  aspect-ratio: 2.6;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px #fff,
+    0 -4px 22px 4px #e3d4ff,
+    0 -14px 70px 18px #9a6bff,
+    0 -30px 150px 40px #6b3fd6a6;
+  transform: translateX(-50%);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .closing-view {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      padding-block: 0;
+    }
+    .closing-track {
+      height: 300dvh;
+      view-timeline: --closing;
+    }
+    .closing ol {
+      gap: 0;
+    }
+    .closing li {
+      grid-area: 1 / 1;
+    }
+    .halo b:not(:last-child) {
+      display: block;
+    }
+    .closing li,
+    .halo b {
+      animation: pass linear both;
+      animation-timeline: --closing;
+    }
+    .closing li:nth-child(1),
+    .halo b:nth-of-type(1) {
+      animation-name: leave;
+      animation-range: contain 22% contain 32%;
+    }
+    .closing li:nth-child(2),
+    .halo b:nth-of-type(2) {
+      animation-range: contain 32% contain 64%;
+    }
+    .closing li:nth-child(3),
+    .halo b:nth-of-type(3) {
+      animation-name: arrive;
+      animation-range: contain 64% contain 74%;
+    }
+    .halo-line,
+    .halo-glow {
+      stroke-dasharray: 100 200;
+      animation: close linear both;
+      animation-timeline: --closing;
+      animation-range: contain 0% contain 72%;
+    }
+  }
+}
+@keyframes close {
+  from {
+    stroke-dashoffset: 88;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes pass {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  25%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+
+@media (max-width: 900px) {
+  .closing-view {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 34px;
+  }
+  .halo {
+    order: -1;
+    width: min(86vw, 46dvh);
+    margin: 0 auto;
+  }
+}

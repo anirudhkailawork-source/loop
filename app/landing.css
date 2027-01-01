@@ -192,10 +192,6 @@
 .landing main section + section {
   border-top: 1px solid var(--line);
 }
-.landing main h2 {
-  max-width: 18ch;
-  font-size: clamp(42px, 6.4vw, 100px);
-}
 .reasons {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -204,12 +200,16 @@
 .reasons article {
   display: grid;
   align-content: start;
-  padding: 14px 14px 30px;
-  border-radius: 32px;
-  background: var(--card);
-  box-shadow:
-    0 1px 2px var(--shade),
-    0 20px 50px -30px var(--shade-2);
+  padding: 14px 14px 34px;
+  border-radius: 28px;
+  background: url('/stage.jpg') 50% 0 / auto 200% no-repeat #120b24;
+  color: var(--light);
+}
+.reasons article:nth-child(2) {
+  background: linear-gradient(200deg, #a583e6, #6b4e9b 46%, #4a3470);
+}
+.reasons article:nth-child(3) {
+  background: linear-gradient(200deg, #6f8a47, #43552a 46%, #2c3819);
 }
 .reasons h3 {
   margin: 24px 14px 8px;
@@ -220,21 +220,14 @@
 .reasons p {
   margin: 0 14px;
   max-width: 38ch;
-  color: var(--dim);
+  color: #ffffffd9;
 }
 .reason-try {
   display: grid;
   place-items: center;
-  height: 280px;
+  height: 300px;
   padding: 20px;
-  border-radius: 22px;
-  background: var(--silk);
-}
-.reasons article:nth-child(2) .reason-try {
-  background: var(--cool);
-}
-.reasons article:nth-child(3) .reason-try {
-  background: var(--forest);
+  color: var(--ink);
 }
 .slip {
   display: grid;
