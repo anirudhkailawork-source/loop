@@ -447,17 +447,19 @@ body:has(> .theatre, > * > .theatre) {
   inset: 0;
   z-index: 4;
   display: grid;
-  align-items: end;
+  place-items: safe center;
   overflow: auto;
   padding: clamp(16px, 4cqw, 48px);
-  background: url('/stage.jpg') 0 12% / 150% auto #0e091e; /* the ring stands to the right of the words */
+  /* Light from above and nothing behind the words. */
+  background: var(--grain), radial-gradient(90% 100% at 50% 0, #6a45ff 0, #43209fcc 42%, transparent 100%), #160d33;
   animation: fade 0.3s;
 }
 .ask form,
 .trouble {
   display: grid;
   gap: clamp(12px, 2.2cqw, 24px);
-  justify-items: start;
+  justify-items: center;
+  text-align: center;
 }
 .ask-from {
   font-weight: 600;
@@ -470,6 +472,7 @@ body:has(> .theatre, > * > .theatre) {
 .ask-options {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
 }
 .ask-option {
@@ -1006,8 +1009,8 @@ textarea.about::placeholder {
   width: min(620px, 100%);
 }
 .ask.link-ready {
-  align-content: end;
-  justify-items: start;
+  align-content: safe center;
+  text-align: center;
   gap: clamp(12px, 2.4cqw, 26px);
   z-index: 4;
   border-radius: 0;
