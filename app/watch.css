@@ -1112,9 +1112,14 @@ textarea.about::placeholder {
 .link-ready-do:has(> :nth-child(2):is(:hover, :focus-visible)) {
   --at: 2;
 }
+.top .slide > * {
+  min-height: 38px;
+  padding: 0 18px;
+}
 @media (max-width: 480px) {
-  .slide > * {
-    padding: 0 15px;
+  .slide > *,
+  .top .slide > * {
+    padding: 0 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

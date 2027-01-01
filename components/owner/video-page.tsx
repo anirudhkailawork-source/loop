@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { call } from '@/lib/call';
 import type { Cover } from '@/lib/edit';
@@ -17,7 +17,7 @@ import { Outcome } from '../watch/outcome';
 import { Player } from '../watch/player';
 import { Talk } from '../watch/talk';
 import type { Insights, ShareLink, Watched } from '@/lib/types';
-import { useWatch } from '../watch/use-watch';
+import { useWatch, type W } from '../watch/use-watch';
 type Panel = 'share' | 'views' | 'edit';
 const PANELS: Record<Panel, string> = { share: 'Links', views: 'Views', edit: 'Edit video' };
 
@@ -29,8 +29,8 @@ export function VideoPage({ first, space, fresh }: { first: Watched; space: stri
   const [drawing, setDrawing] = useState(false);
   const [covers, setCovers] = useState<Cover[]>([]);
   const [ready, setReady] = useState(!!fresh);
-  const [link, setPublic] = useMainLink(v.id, owner);
-  const token = link && !link.revoked_at ? link.token : '';
+  const sharing = useSharing(w, panel);
+  const token = sharing.open ? sharing.link.token : '';
   const edit = () => {
     setPanel('edit');
     scrollTo({ top: 0, behavior: 'smooth' }); // you cannot cover what you cannot see
@@ -62,10 +62,9 @@ export function VideoPage({ first, space, fresh }: { first: Watched; space: stri
           setDrawing(false);
         }}
       />
-    ) : ready && link ? (
+    ) : ready && sharing.link ? (
       <LinkReady
-        link={link}
-        setPublic={setPublic}
+        sharing={sharing}
         onWatch={() => {
           setReady(false);
           void w.video.current?.play().catch(() => {});
@@ -78,6 +77,7 @@ export function VideoPage({ first, space, fresh }: { first: Watched; space: stri
       <header className="top between">
         <Logo href={`/w/${space}`} />
         <div className="row">
+          {sharing.link && !ready && <WhoSees sharing={sharing} />}
           {token && !ready && (
             <Copy text={() => shareLink(token)} className="btn ink">
               <Icon name="link" size={18} />
@@ -148,29 +148,53 @@ export function VideoPage({ first, space, fresh }: { first: Watched; space: stri
 
 const shareLink = (token: string) => `${location.origin}/s/${token}`;
 
-/** The link that comes with the video, and a switch to turn it on and off. */
-function useMainLink(id: string, owner: boolean) {
-  const [link, setLink] = useState<ShareLink | null>(null);
+const expired = (l: ShareLink) => !!l.expires_at && new Date(l.expires_at) < new Date();
+const works = (l: ShareLink) => !l.revoked_at && !expired(l);
+
+/** Who can watch. Public while any link works. Private turns off every link, so an older one cannot let anybody in. */
+function useSharing(w: W, panel: Panel | null) {
+  const { video: v, owner } = w.data;
+  const [links, setLinks] = useState<ShareLink[]>([]);
+  const load = useCallback(() => call<Insights>(`videos/${v.id}/insights`).then(d => setLinks(d.links)), [v.id]);
   useEffect(() => {
-    if (owner)
-      void call<Insights>(`videos/${id}/insights`)
-        .then(d => setLink(d.links.find(l => !l.revoked_at) ?? null))
-        .catch(() => {});
-  }, [id, owner]);
+    if (owner && panel !== 'share') void load().catch(() => {}); // the links may have changed in that panel
+  }, [owner, panel, load]);
+  const link = links.find(works) ?? links[0];
   const setPublic = async (on: boolean) => {
-    if (!link) return;
-    await call(`links/${link.id}`, 'PATCH', { revoked: !on });
-    setLink({ ...link, revoked_at: on ? null : new Date().toISOString() });
+    if (on) await call(`links/${link.id}`, 'PATCH', { revoked: false, ...(expired(link) && { expires_at: null }) });
+    else {
+      await Promise.all(links.filter(l => !l.revoked_at).map(l => call(`links/${l.id}`, 'PATCH', { revoked: true })));
+      if (v.visibility === 'workspace') {
+        await call(`videos/${v.id}`, 'PATCH', { visibility: 'private' });
+        await w.refresh();
+      }
+    }
+    await load();
   };
-  return [link, setPublic] as const;
+  return { link, open: !!link && works(link), setPublic };
+}
+type Sharing = ReturnType<typeof useSharing>;
+
+function WhoSees({ sharing: { open, setPublic } }: { sharing: Sharing }) {
+  const { busy, error, act } = useAct();
+  return (
+    <>
+      <div className="slide" data-at={open ? 2 : 1} role="group" aria-label="Who can watch">
+        <button aria-pressed={!open} disabled={busy} onClick={() => void act(() => setPublic(false))}>
+          Private
+        </button>
+        <button aria-pressed={open} disabled={busy} onClick={() => void act(() => setPublic(true))}>
+          Public
+        </button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </>
+  );
 }
 
-type LinkReadyProps = { link: ShareLink; setPublic: (on: boolean) => Promise<void>; onWatch: () => void };
-
 /** Right after recording: decide who may see it, then send it. */
-function LinkReady({ link, setPublic, onWatch }: LinkReadyProps) {
-  const { busy, error, act } = useAct();
-  const open = !link.revoked_at;
+function LinkReady({ sharing, onWatch }: { sharing: Sharing; onWatch: () => void }) {
+  const { link, open } = sharing;
   return (
     <div className="ask world link-ready">
       <h2 className="big">
@@ -184,15 +208,8 @@ function LinkReady({ link, setPublic, onWatch }: LinkReadyProps) {
           <em>can see it.</em>
         )}
       </h2>
-      <div className="slide" data-at={open ? 2 : 1} role="group" aria-label="Who can watch">
-        <button aria-pressed={!open} disabled={busy} onClick={() => void act(() => setPublic(false))}>
-          Private
-        </button>
-        <button aria-pressed={open} disabled={busy} onClick={() => void act(() => setPublic(true))}>
-          Public
-        </button>
-      </div>
-      <p>{open ? 'Anyone with the link can watch.' : 'The link is off. Make it public when you want to share it.'}</p>
+      <WhoSees sharing={sharing} />
+      <p>{open ? 'Anyone with the link can watch.' : 'The link is off. You can change this at any time.'}</p>
       <div className="slide link-ready-do">
         <button onClick={onWatch}>Preview</button>
         {open && (
@@ -206,7 +223,6 @@ function LinkReady({ link, setPublic, onWatch }: LinkReadyProps) {
           </>
         )}
       </div>
-      {error && <p role="alert">{error}</p>}
     </div>
   );
 }

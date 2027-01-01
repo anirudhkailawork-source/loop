@@ -158,6 +158,17 @@ const parts = {
     await a.click('text=Public');
     await a.waitForSelector('text=Anyone with the link');
     ok('a public one opens again', await opens());
+    for (const [choice, seen] of [
+      ['Private', false],
+      ['Public', true],
+    ]) {
+      await a.goto(a.url().split('?')[0]);
+      await a.click(`.top .slide >> text=${choice}`);
+      await a.waitForSelector(`.top .slide [aria-pressed=true]:has-text("${choice}"):not(:disabled)`);
+      await a.reload();
+      await a.waitForSelector(`.top .slide [aria-pressed=true]:has-text("${choice}")`);
+      ok(`later it can be made ${choice.toLowerCase()}, and stays so`, (await opens()) === seen);
+    }
     const id = a.url().match(/v\/([0-9a-f-]+)/)[1];
     const { video } = (await api(a, `watch/${id}`)).j;
     ok('starting over keeps only the second take', video.duration_ms > 2000 && video.duration_ms < 5500, video.duration_ms);

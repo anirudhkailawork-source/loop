@@ -191,9 +191,9 @@ All four core functions now work in Loop the way people expect from Loom. Three 
 
 […]
 
-## Anirudh
+# Framing, backgrounds and sharing, 1 January 2027
 
-yes - only put polish code and logs in claude logs
+The answers in this part are summaries written for this log, not quotes.
 
 ## Anirudh
 
@@ -207,9 +207,21 @@ should have option to record only one specific part of the screen
 
 […] The black options should have transparent slider to switch
 
-## Claude
+## What changed
 
 - **Part of the screen:** turn on "Part of it", drag over the area, and only that is recorded.
 - **You, anywhere:** drag yourself to any place before or during the recording, in three sizes.
-- **Background:** your room, blur, three plain walls or your own picture. The browser finds you in the picture itself. The first version started in 7.5 seconds on the test computer and held the page up, so it now works on a smaller picture and starts in 1.7.
-- **After recording:** Private or Public, then Preview, Open and Copy link, with a pane of glass that slides to your choice. A test opens the link as a stranger in both states.
+- **Background:** your room, blur, three plain walls or your own picture. The browser finds you in the picture itself, so the camera picture is not sent to another service. The first version took 7.5 seconds to start on the test computer. It now works on a smaller picture and takes 1.7.
+- **After recording:** Private or Public, then Preview, Open and Copy link, with a pane of glass that slides to your choice.
+
+**Found by the tests before publishing, both fixed:** the backgrounds made the ⋯ menu so tall that a fast click on Cover could miss, and one switch ran off narrow screens. Backgrounds now have their own button.
+
+**Not tested:** a real webcam. The tests use a photo and a moving pattern as the camera.
+
+## Anirudh
+
+i selected video to be public or private - but im unable to change it again
+
+## What changed
+
+The switch only showed right after recording. It now sits at the top of every video page you own and keeps your choice. Private turns off every link to the video, so an older one cannot let anybody in. A test changes it, reloads the page, and opens the link as a stranger each time.
