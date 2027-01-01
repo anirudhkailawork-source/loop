@@ -72,6 +72,11 @@ export function Setup({ s, request }: { s: Studio; request?: Request }) {
               Screen
             </Switch>
           )}
+          {can.screen && c.screen && (
+            <Switch icon="crop" on={c.part} onClick={() => flip('part')}>
+              Part of it
+            </Switch>
+          )}
           <span className="with-device">
             <Switch icon="camera" on={c.camera} onClick={() => flip('camera')}>
               Camera

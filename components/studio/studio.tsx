@@ -6,6 +6,7 @@ import { Copy, Logo } from '../bits';
 import { Menu } from '../menu';
 import { Icon } from '../watch/icon';
 import { AskSheet } from './ask-sheet';
+import { Looks } from './looks';
 import { Setup } from './setup';
 import { Stage } from './stage';
 import { useStudio, type Studio as S, type StudioProps } from './use-studio';
@@ -15,9 +16,11 @@ export function Studio(props: StudioProps) {
   const s = useStudio(props);
   const { again, request } = props;
   const [drawing, setDrawing] = useState(false);
+  const [whole, setWhole] = useState(false);
   const [askAt, setAskAt] = useState<number | null>(null);
   const float = useFloating(s.phase === 'live');
   const live = s.phase === 'live';
+  const picking = s.phase === 'ready' && s.choices.screen && s.choices.part && !s.rec?.cropped && !whole;
 
   return (
     <div className="theatre studio">
@@ -37,7 +40,7 @@ export function Studio(props: StudioProps) {
           <Setup s={s} request={request} />
         ) : (
           <div className="player" style={{ '--ar': s.rec ? s.rec.canvas.width / s.rec.canvas.height : 16 / 9 } as React.CSSProperties}>
-            <Stage s={s} drawing={drawing} onDrawn={() => setDrawing(false)} />
+            <Stage s={s} drawing={drawing} picking={picking} onDrawn={() => setDrawing(false)} />
             {s.rec && s.rec.asks.length > 0 && (
               <p className="pinned">
                 {s.rec.asks.map((a, i) => (
@@ -54,8 +57,30 @@ export function Studio(props: StudioProps) {
                   <button className="round" onClick={s.actions.back} aria-label="Back">
                     <Icon name="back" />
                   </button>
+                  {s.choices.screen && s.choices.part && !picking && (
+                    <Tool
+                      icon="crop"
+                      onClick={() => {
+                        s.actions.crop(null);
+                        setWhole(false);
+                      }}
+                    >
+                      Choose again
+                    </Tool>
+                  )}
+                  {picking && (
+                    <Tool icon="screen" onClick={() => setWhole(true)}>
+                      Whole screen
+                    </Tool>
+                  )}
+                  {s.rec?.hasCamera && !picking && (
+                    <Tool icon="camera" onClick={s.actions.resize}>
+                      Size
+                    </Tool>
+                  )}
+                  {s.rec?.hasFace && !picking && <Behind s={s} named />}
                   <span className="grow" />
-                  <button className="btn large rec" onClick={() => void s.actions.record()} data-start>
+                  <button className="btn large rec" disabled={picking} onClick={() => void s.actions.record()} data-start>
                     <i className="dot" />
                     Start recording
                   </button>
@@ -82,8 +107,10 @@ export function Studio(props: StudioProps) {
                           Ask
                         </Tool>
                       )}
+                      {s.rec!.hasFace && <Behind s={s} />}
                       <Menu label="More" up>
                         <button onClick={s.actions.hideAll}>{s.rec!.coverAll ? 'Show my screen' : 'Hide everything'}</button>
+                        {s.rec!.hasCamera && s.rec!.showCamera && <button onClick={s.actions.resize}>Change my size</button>}
                         {s.rec!.hasCamera && (
                           <button onClick={s.actions.camera}>{s.rec!.showCamera ? 'Hide my camera' : 'Show my camera'}</button>
                         )}
@@ -119,6 +146,25 @@ export function Studio(props: StudioProps) {
           float.window.document.body,
         )}
     </div>
+  );
+}
+
+/** Changes what is behind you. */
+function Behind({ s, named }: { s: S; named?: boolean }) {
+  return (
+    <Menu
+      label="Background"
+      up
+      stay
+      face={
+        <>
+          <Icon name="back-drop" />
+          {named && <span>Background</span>}
+        </>
+      }
+    >
+      <Looks s={s} />
+    </Menu>
   );
 }
 

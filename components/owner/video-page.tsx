@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { call } from '@/lib/call';
 import type { Cover } from '@/lib/edit';
-import { Copy, Logo } from '../bits';
+import { Copy, Logo, useAct } from '../bits';
 import { Answers } from './answers';
 import { asText } from './as-text';
 import { CoverDrawing } from './cover-drawing';
@@ -16,7 +16,7 @@ import { Icon } from '../watch/icon';
 import { Outcome } from '../watch/outcome';
 import { Player } from '../watch/player';
 import { Talk } from '../watch/talk';
-import type { Insights, Watched } from '@/lib/types';
+import type { Insights, ShareLink, Watched } from '@/lib/types';
 import { useWatch } from '../watch/use-watch';
 type Panel = 'share' | 'views' | 'edit';
 const PANELS: Record<Panel, string> = { share: 'Links', views: 'Views', edit: 'Edit video' };
@@ -29,7 +29,8 @@ export function VideoPage({ first, space, fresh }: { first: Watched; space: stri
   const [drawing, setDrawing] = useState(false);
   const [covers, setCovers] = useState<Cover[]>([]);
   const [ready, setReady] = useState(!!fresh);
-  const token = useMainLink(v.id, owner);
+  const [link, setPublic] = useMainLink(v.id, owner);
+  const token = link && !link.revoked_at ? link.token : '';
   const edit = () => {
     setPanel('edit');
     scrollTo({ top: 0, behavior: 'smooth' }); // you cannot cover what you cannot see
@@ -61,9 +62,10 @@ export function VideoPage({ first, space, fresh }: { first: Watched; space: stri
           setDrawing(false);
         }}
       />
-    ) : ready && token ? (
+    ) : ready && link ? (
       <LinkReady
-        token={token}
+        link={link}
+        setPublic={setPublic}
         onWatch={() => {
           setReady(false);
           void w.video.current?.play().catch(() => {});
@@ -146,36 +148,65 @@ export function VideoPage({ first, space, fresh }: { first: Watched; space: stri
 
 const shareLink = (token: string) => `${location.origin}/s/${token}`;
 
-/** The first link that still works. */
+/** The link that comes with the video, and a switch to turn it on and off. */
 function useMainLink(id: string, owner: boolean) {
-  const [token, setToken] = useState('');
+  const [link, setLink] = useState<ShareLink | null>(null);
   useEffect(() => {
     if (owner)
       void call<Insights>(`videos/${id}/insights`)
-        .then(d => setToken(d.links.find(l => !l.revoked_at)?.token ?? ''))
+        .then(d => setLink(d.links.find(l => !l.revoked_at) ?? null))
         .catch(() => {});
   }, [id, owner]);
-  return token;
+  const setPublic = async (on: boolean) => {
+    if (!link) return;
+    await call(`links/${link.id}`, 'PATCH', { revoked: !on });
+    setLink({ ...link, revoked_at: on ? null : new Date().toISOString() });
+  };
+  return [link, setPublic] as const;
 }
 
-/** Right after recording there is one thing to do: send it. */
-function LinkReady({ token, onWatch }: { token: string; onWatch: () => void }) {
+type LinkReadyProps = { link: ShareLink; setPublic: (on: boolean) => Promise<void>; onWatch: () => void };
+
+/** Right after recording: decide who may see it, then send it. */
+function LinkReady({ link, setPublic, onWatch }: LinkReadyProps) {
+  const { busy, error, act } = useAct();
+  const open = !link.revoked_at;
   return (
     <div className="ask world link-ready">
       <h2 className="big">
-        Your link
+        {open ? 'Your link' : 'Only you'}
         <br />
-        is <em>ready.</em>
+        {open ? (
+          <>
+            is <em>ready.</em>
+          </>
+        ) : (
+          <em>can see it.</em>
+        )}
       </h2>
-      <div className="link-line">
-        <input readOnly aria-label="Link" value={shareLink(token)} onFocus={e => e.target.select()} />
-        <Copy text={() => shareLink(token)} className="btn ink">
-          Copy link
-        </Copy>
+      <div className="slide" data-at={open ? 2 : 1} role="group" aria-label="Who can watch">
+        <button aria-pressed={!open} disabled={busy} onClick={() => void act(() => setPublic(false))}>
+          Private
+        </button>
+        <button aria-pressed={open} disabled={busy} onClick={() => void act(() => setPublic(true))}>
+          Public
+        </button>
       </div>
-      <button className="ask-later" onClick={onWatch}>
-        Watch it first
-      </button>
+      <p>{open ? 'Anyone with the link can watch.' : 'The link is off. Make it public when you want to share it.'}</p>
+      <div className="slide link-ready-do">
+        <button onClick={onWatch}>Preview</button>
+        {open && (
+          <>
+            <a href={shareLink(link.token)} target="_blank" rel="noreferrer">
+              Open
+            </a>
+            <Copy text={() => shareLink(link.token)} className="">
+              Copy link
+            </Copy>
+          </>
+        )}
+      </div>
+      {error && <p role="alert">{error}</p>}
     </div>
   );
 }

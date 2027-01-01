@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { backup } from '@/lib/backup';
 import { call, finishUpload } from '@/lib/call';
+import type { Look } from '@/lib/background';
 import type { Box, Listener, Recorder } from '@/lib/recorder';
 import type { Question } from '@/lib/types';
 import type { Upload } from '@/lib/uploader';
@@ -12,6 +13,8 @@ export type Request = { token: string; title: string; message: string; from: str
 export type StudioProps = { workspace?: string; use?: string; again?: { id: string; title: string } | null; request?: Request };
 export type Choices = {
   screen: boolean;
+  /** Only a part of the screen. */
+  part: boolean;
   camera: boolean;
   mic: boolean;
   sound: boolean;
@@ -43,6 +46,7 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
   const [phase, setPhase] = useState<Phase>('setup');
   const [choices, setChoices] = useState<Choices>({
     screen: true,
+    part: false,
     camera: false,
     mic: true,
     sound: false,
@@ -147,7 +151,7 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
     }
   };
 
-  /** Asks the browser for the picture and sound. A shared screen starts counting down by itself, a camera first shows you to yourself. */
+  /** Asks the browser for the picture and sound. A whole screen starts counting down by itself. A part, or you in the picture, is arranged first. */
   const open = async () => {
     if (opening) return;
     setError('');
@@ -161,6 +165,7 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
         mic: choices.mic ? choices.micId : null,
         sound: choices.sound && choices.screen,
         height: choices.hd ? 1080 : 720,
+        part: choices.part,
       });
       r.onChange = changed;
       r.onUpload = s => setNet({ ...s, error: s.error });
@@ -169,7 +174,7 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
         else back();
       };
       rec.current = r;
-      if (choices.screen) await record();
+      if (choices.screen && !choices.part && !r.hasCamera) await record();
       else go('ready');
     } catch (e) {
       setError(readable(e));
@@ -247,6 +252,24 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
     hideAll: () => rec.current?.setCoverAll(!rec.current.coverAll, reach),
     cover: (b: Omit<Box, 'id'>) => rec.current?.addCover(b, reach),
     uncover: (id: number) => rec.current?.removeCover(id),
+    crop: (part: Omit<Box, 'id'> | null) => rec.current?.crop(part),
+    look: async (look: Look, own?: Blob) => {
+      setError('');
+      try {
+        await rec.current?.setLook(look, own);
+      } catch (e) {
+        setError(e instanceof Error && e.message.endsWith('.') ? e.message : 'The background could not be changed. Try again.');
+      }
+    },
+    /** Small, medium, large, and small again. */
+    resize: () => {
+      const r = rec.current;
+      if (r) {
+        const sizes = [0.13, 0.2, 0.28];
+        r.bubble.r = sizes[(sizes.indexOf(r.bubble.r) + 1) % sizes.length];
+        changed();
+      }
+    },
     camera: () => {
       if (rec.current) {
         rec.current.showCamera = !rec.current.showCamera;

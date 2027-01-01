@@ -1,4 +1,4 @@
-// The rest of the features, in a real browser. PART=starts|nomic|basics|screen|edit|team. Usage: node tests/features.mjs [address] [screenshot folder]
+// The rest of the features, in a real browser. PART=starts|nomic|basics|screen|frame|edit|team. Usage: node tests/features.mjs [address] [screenshot folder]
 import { chromium } from 'playwright';
 import { mkdirSync, statSync } from 'node:fs';
 const U = process.argv[2] || 'http://localhost:3000',
@@ -50,7 +50,7 @@ const record = async (p, kind, ms, title) => {
   if (kind === 'Camera') await p.click('.switch:has-text("Screen")');
   await p.click('.switch:has-text("Camera")');
   await p.click('.lobby-go button');
-  if (kind === 'Camera') await p.click('[data-start]', { timeout: 12000 }); // a shared screen starts by itself
+  await p.click('[data-start]', { timeout: 12000 }); // with a camera in it, the picture is arranged first
   await p.waitForSelector('[data-stop]', { timeout: 30000 });
   await p.waitForTimeout(ms);
 };
@@ -144,6 +144,20 @@ const parts = {
     await a.waitForTimeout(3000);
     await a.click('[data-stop]');
     await a.waitForURL('**/v/**', { timeout: 40000 });
+    const key = (await a.locator('.link-ready-do a').getAttribute('href')).split('/s/')[1];
+    const stranger = await page();
+    const opens = async () => {
+      await stranger.goto(`${U}/s/${key}`);
+      await stranger.waitForTimeout(1200);
+      return stranger.locator('[data-play]').isVisible();
+    };
+    ok('a new video opens for anyone with the link', await opens());
+    await a.click('text=Private');
+    await a.waitForSelector('text=The link is off');
+    ok('a private one does not', !(await opens()));
+    await a.click('text=Public');
+    await a.waitForSelector('text=Anyone with the link');
+    ok('a public one opens again', await opens());
     const id = a.url().match(/v\/([0-9a-f-]+)/)[1];
     const { video } = (await api(a, `watch/${id}`)).j;
     ok('starting over keeps only the second take', video.duration_ms > 2000 && video.duration_ms < 5500, video.duration_ms);
@@ -221,6 +235,70 @@ const parts = {
     ok('screen is recorded', c[1] > 90, c);
     ok('it keeps recording while its tab is hidden', len > 7 && moved > 200, `${len}s, ${moved} pixels changed`);
     ok('camera bubble is in the picture', ring > 60, ring);
+  },
+  async frame() {
+    const a = await page();
+    await signup(a, 'Fay Crop', '/record');
+    await a.waitForURL('**/record');
+    await a.click('.switch:has-text("Camera")');
+    await a.click('.switch:has-text("Part of it")');
+    await a.click('.lobby-go button');
+    const box = async () => a.locator('.stage').boundingBox();
+    const drag = async (x1, y1, x2, y2) => {
+      const b = await box();
+      await a.mouse.move(b.x + b.width * x1, b.y + b.height * y1);
+      await a.mouse.down();
+      await a.mouse.move(b.x + b.width * x2, b.y + b.height * y2, { steps: 5 });
+      await a.screenshot({ path: `${D}/f-frame-${x1}.png` });
+      await a.mouse.up();
+    };
+    await a.waitForSelector('text=Drag over the part');
+    ok('recording waits until a part is chosen', await a.locator('[data-start]').isDisabled());
+    const before = await box();
+    await drag(0.1, 0.1, 0.5, 0.9);
+    await a.waitForSelector('text=Drag yourself');
+    const after = await box();
+    const wanted = (before.width / before.height) * 0.5;
+    ok(
+      'the picture takes the shape of the part',
+      Math.abs(after.width / after.height / wanted - 1) < 0.06,
+      `${after.width / after.height} ${wanted}`,
+    );
+    await drag(0.8, 0.8, 0.25, 0.3);
+    await a.click('.tool:has-text("Size")');
+    await a.click('summary[aria-label=Background]');
+    await a.click('.looks [data-look=paper]');
+    await a.waitForSelector('.looks [data-look=paper][aria-pressed=true]:not(:disabled)', { timeout: 30000 });
+    await a.keyboard.press('Escape');
+    await a.click('[data-start]');
+    await a.waitForSelector('[data-stop]', { timeout: 30000 });
+    await a.waitForTimeout(2500);
+    await a.click('[data-stop]');
+    await a.waitForURL('**/v/**', { timeout: 40000 });
+    await a.waitForFunction(() => document.querySelector('video')?.readyState >= 2);
+    const seen = await a.evaluate(async () => {
+      const v = document.querySelector('video');
+      v.currentTime = 1;
+      await new Promise(r => (v.onseeked = r));
+      const g = Object.assign(document.createElement('canvas'), { width: v.videoWidth, height: v.videoHeight }).getContext('2d');
+      g.drawImage(v, 0, 0);
+      const white = (x, y, w, h) => {
+        const d = g.getImageData(x * v.videoWidth, y * v.videoHeight, w * v.videoWidth, h * v.videoHeight).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) if (d[i] > 190 && d[i + 1] > 190 && d[i + 2] > 190) n++;
+        return n;
+      };
+      const spot = g.getImageData(0.25 * v.videoWidth, 0.3 * v.videoHeight - 0.16 * v.videoHeight, 1, 1).data; // inside the camera circle, above its middle
+      return {
+        wall: spot[0] > 180 && spot[2] > 150,
+        shape: v.videoWidth / v.videoHeight,
+        here: white(0, 0, 1, 0.6),
+        there: white(0, 0.6, 1, 0.4),
+      };
+    });
+    ok('the video shows only that part', Math.abs(seen.shape / wanted - 1) < 0.06, JSON.stringify(seen));
+    ok('the room is replaced in the video', seen.wall, JSON.stringify(seen));
+    ok('the camera is where it was dragged', seen.here > 200 && seen.there < 20, JSON.stringify(seen));
   },
   async edit() {
     const a = await page();

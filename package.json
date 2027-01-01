@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "mkdir -p public/vision && cp node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.* public/vision/",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
@@ -18,6 +19,7 @@
     "test:asleep": "node --conditions=react-server --import tsx --test tests/asleep.mjs"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
     "mediabunny": "^1.66.8",
     "next": "^16.5.3",
     "postgres": "^4.4.0",

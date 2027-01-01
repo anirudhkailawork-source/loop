@@ -194,3 +194,22 @@ All four core functions now work in Loop the way people expect from Loom. Three 
 ## Anirudh
 
 yes - only put polish code and logs in claude logs
+
+## Anirudh
+
+i should be able to place my video anywhere in the frame through loop
+no fixed video place
+should have option to record only one specific part of the screen
+
+[…] change video backgrounds, stills/ blur effect
+
+[…] after recording it has to have options like private or public - open, preview, copy link
+
+[…] The black options should have transparent slider to switch
+
+## Claude
+
+- **Part of the screen:** turn on "Part of it", drag over the area, and only that is recorded.
+- **You, anywhere:** drag yourself to any place before or during the recording, in three sizes.
+- **Background:** your room, blur, three plain walls or your own picture. The browser finds you in the picture itself. The first version started in 7.5 seconds on the test computer and held the page up, so it now works on a smaller picture and starts in 1.7.
+- **After recording:** Private or Public, then Preview, Open and Copy link, with a pane of glass that slides to your choice. A test opens the link as a stranger in both states.

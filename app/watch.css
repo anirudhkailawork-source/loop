@@ -1052,11 +1052,75 @@ textarea.about::placeholder {
 .notice[role='alert'] {
   color: var(--deep);
 }
-.link-ready form,
-.link-line {
-  display: flex;
-  gap: 8px;
-  width: min(620px, 100%);
+/* Options side by side, with a pane of glass that slides to the one you choose. */
+.slide {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 4px;
+  border: 1px solid #ffffff2b;
+  border-radius: 99px;
+  background: #ffffff12;
+}
+.slide::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / var(--of, 2));
+  border-radius: 99px;
+  background: #ffffff33;
+  box-shadow:
+    inset 0 1px 0 #ffffff59,
+    0 6px 18px -8px #0e091ecc;
+  transform: translateX(calc(100% * (var(--at, 1) - 1)));
+  transition: transform 0.28s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.slide > * {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--light);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.slide[data-at='2'] {
+  --at: 2;
+}
+.link-ready-do {
+  --of: 3;
+  --at: 3;
+}
+.link-ready-do > * {
+  min-height: 52px;
+}
+.link-ready-do:has(> :only-child) {
+  --of: 1;
+  --at: 1;
+}
+.link-ready-do:has(> :nth-child(1):is(:hover, :focus-visible)) {
+  --at: 1;
+}
+.link-ready-do:has(> :nth-child(2):is(:hover, :focus-visible)) {
+  --at: 2;
+}
+@media (max-width: 480px) {
+  .slide > * {
+    padding: 0 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide::before {
+    transition: none;
+  }
 }
 .ask.link-ready {
   align-content: safe center;
@@ -1065,22 +1129,6 @@ textarea.about::placeholder {
   z-index: 4;
   border-radius: 0;
 }
-.link-line input {
-  flex: 1;
-  min-width: 0;
-  min-height: 56px;
-  border: 0;
-  border-radius: 99px;
-  padding: 0 24px;
-  background: var(--card);
-  color: var(--ink);
-  color: var(--ink);
-}
-.link-line .btn {
-  min-height: 56px;
-  padding: 0 26px;
-}
-
 .curve {
   display: flex;
   align-items: end;

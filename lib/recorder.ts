@@ -7,13 +7,15 @@ import {
   StreamTarget,
   WebMOutputFormat,
 } from 'mediabunny';
+import { Background, type Look } from './background';
 import { sendPoster, Uploader, type Upload } from './uploader';
 import type { Cover } from './edit';
 import type { Line, Question } from './types';
 
 export type Box = { id: number; x: number; y: number; w: number; h: number }; // 0..1 of the picture
-export type Setup = { screen: boolean; camera: string | null; mic: string | null; sound: boolean; height: 720 | 1080 };
+export type Setup = { screen: boolean; camera: string | null; mic: string | null; sound: boolean; height: 720 | 1080; part?: boolean };
 const INK = '#14161B';
+const WHOLE = { x: 0, y: 0, w: 1, h: 1 };
 
 /** Always holds the newest picture of a track. Reads frames directly where possible, because hidden tabs slow down video elements. */
 class Frames {
@@ -61,6 +63,7 @@ export class Recorder {
   private ctx = this.canvas.getContext('2d', { alpha: false })!;
   private screen: Frames | null = null;
   private cam: Frames | null = null;
+  private behind = new Background();
   private streams: MediaStream[] = [];
   private audio: AudioContext | null = null;
   private mic: GainNode | null = null;
@@ -85,6 +88,8 @@ export class Recorder {
   coverAll = false;
   bubble = { x: 0.88, y: 0.82, r: 0.13 };
   showCamera = true;
+  /** The part of the screen that is recorded. */
+  private area = WHOLE;
   micOn = true;
   readonly rewind: Cover[] = [];
   readonly asks: Question[] = [];
@@ -116,7 +121,7 @@ export class Recorder {
     let own: MediaStream | null = null;
     if (s.screen) {
       shown = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: 24, height: { max: s.height } }, // no larger than it is saved: shrinking every frame here would cost a slow laptop its speed
+        video: { frameRate: 24, height: { max: s.part ? 1080 : s.height } }, // no larger than it is saved: shrinking every frame here would cost a slow laptop its speed. A part needs more, or it would be blurry
         audio: s.sound,
         systemAudio: 'include',
         surfaceSwitching: 'include',
@@ -154,15 +159,47 @@ export class Recorder {
     }
     const main = (this.screen ?? this.cam)!;
     for (let i = 0; i < 100 && !main.image; i++) await new Promise(r => setTimeout(r, 50));
-    const im = main.image;
-    if (!im) throw new Error('No picture arrived from your screen or camera.');
-    const k = Math.min(1, s.height / im.h, 1920 / im.w);
-    this.canvas.width = even(im.w * k);
-    this.canvas.height = even(im.h * k);
+    if (!main.image) throw new Error('No picture arrived from your screen or camera.');
+    this.fit();
     const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/24)'], { type: 'text/javascript' })));
     w.onmessage = () => this.tick();
     this.ticker = w;
     this.draw();
+  }
+  /** Makes the picture as large as what is recorded, up to the chosen quality. */
+  private fit() {
+    const im = (this.screen ?? this.cam)!.image!;
+    const w = im.w * this.area.w;
+    const h = im.h * this.area.h;
+    const k = Math.min(1, this.setup.height / h, 1920 / w);
+    this.canvas.width = Math.max(2, even(w * k));
+    this.canvas.height = Math.max(2, even(h * k));
+  }
+  get hasFace() {
+    return !!this.cam;
+  }
+  get look() {
+    return this.behind.look;
+  }
+  async setLook(look: Look, own?: Blob) {
+    await this.behind.use(look, own);
+    this.onChange();
+  }
+  /** The camera picture, with the chosen background. */
+  private get face() {
+    const im = this.cam?.image;
+    return im ? this.behind.apply(im, this.screen ? 720 : 1280) : null;
+  }
+  get cropped() {
+    return this.area !== WHOLE;
+  }
+  /** Records only this part of the screen, or all of it again. Only before the recording starts: a video cannot change its size. */
+  crop(part: Omit<Box, 'id'> | null) {
+    if (this.state !== 'setup' || !this.screen) return;
+    this.area = part ?? WHOLE;
+    this.fit();
+    this.draw();
+    this.onChange();
   }
   /** With a screen already chosen, a missing camera or microphone is no reason to start over. */
   private async cameraAndMic(): Promise<MediaStream | null> {
@@ -205,19 +242,21 @@ export class Recorder {
     ctx.fillStyle = INK;
     ctx.fillRect(0, 0, c.width, c.height);
     if (this.coverAll) return;
-    const main = (this.screen ?? this.cam)!.image;
+    const main = this.screen ? this.screen.image : this.face;
     if (main) {
-      const k = Math.min(c.width / main.w, c.height / main.h);
-      const w = main.w * k;
-      const h = main.h * k;
-      ctx.drawImage(main.src, (c.width - w) / 2, (c.height - h) / 2, w, h);
+      const { area } = this;
+      const from = { w: main.w * area.w, h: main.h * area.h };
+      const k = Math.min(c.width / from.w, c.height / from.h);
+      const w = from.w * k;
+      const h = from.h * k;
+      ctx.drawImage(main.src, main.w * area.x, main.h * area.y, from.w, from.h, (c.width - w) / 2, (c.height - h) / 2, w, h);
     }
     // Solid, never blurred: blurred text can sometimes be worked out again, a solid box cannot.
     for (const b of this.covers) {
       ctx.fillStyle = INK;
       ctx.fillRect(Math.floor(b.x * c.width), Math.floor(b.y * c.height), Math.ceil(b.w * c.width), Math.ceil(b.h * c.height));
     }
-    const cam = this.screen && this.showCamera ? this.cam?.image : null;
+    const cam = this.screen && this.showCamera ? this.face : null;
     if (cam) {
       const r = this.bubble.r * c.height;
       const x = Math.min(c.width - r, Math.max(r, this.bubble.x * c.width));
@@ -389,6 +428,7 @@ export class Recorder {
     this.ticker = null;
     this.screen?.stop();
     this.cam?.stop();
+    this.behind.close();
     this.streams.forEach(s => s.getTracks().forEach(t => t.stop()));
     void this.audio?.close().catch(() => {});
     this.audio = null;

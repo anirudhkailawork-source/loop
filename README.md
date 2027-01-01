@@ -18,6 +18,8 @@ Sending a video is easy. Finding out whether anyone watched it, and what they de
 - **A separate link per person,** with a password, end date, view limit, name request, comment and download rules. Turning a link off also stops a video that is already playing.
 - **New take, same link.** Record again and links you already sent play the new version.
 - **Ask for a video.** Someone without an account can record one for you.
+- **Your frame, your way.** Record the whole screen or drag over the part that matters. Put yourself anywhere in the picture, in three sizes, with your room blurred or replaced. The browser does that itself, so your camera picture is not sent to anyone for it.
+- **You decide who sees it.** Private or public, preview, open and copy the link, on the screen you land on after recording.
 - Also: pause, start over, microphone and camera choice, one-tap reactions, camera bubble, floating controls, chapters, comments that surface while the video plays, replies, speed, captions and transcript search (Chrome's speech service, off by default), viewer insights, folders, workspaces and roles, embeds, downloads, copy everything as text.
 
 ## How it looks
@@ -28,6 +30,7 @@ There is one object in the product: the picture. You name a recording on it, rec
 
 | Part | Choice | Why |
 |---|---|---|
+| Background | MediaPipe's person finder, loaded only when chosen and served by Loop itself | The camera picture stays in the browser |
 | Recording | WebCodecs through Mediabunny, drawn on a canvas | Covers replace pixels before encoding, so hidden things are never in the file |
 | File format | WebM written front to back | Only the first piece ever changes, so every other piece is final once uploaded |
 | Upload | Pieces of up to 3.5 MB, signed upload key, copy in IndexedDB | Works within serverless limits and survives a crash |

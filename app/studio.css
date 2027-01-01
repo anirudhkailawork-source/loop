@@ -217,6 +217,17 @@
 .covering {
   position: absolute;
 }
+.picked {
+  position: absolute;
+  outline: 2px dashed var(--light);
+  box-shadow: 0 0 0 9999px #0e091eb3;
+}
+.stage[data-bubble='true']:not([data-drawing='true']) {
+  cursor: grab;
+}
+.stage[data-bubble='true']:not([data-drawing='true']):active {
+  cursor: grabbing;
+}
 .covering {
   background: var(--night);
   outline: 2px solid var(--main);
@@ -307,7 +318,7 @@
   }
   .studio form .tools {
     flex: 1;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 5px;
   }
   .studio form .grow {
@@ -325,4 +336,79 @@
   .lobby-go > * {
     width: 100%;
   }
+}
+
+.deck summary.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  cursor: pointer;
+}
+.looks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  min-width: 264px;
+}
+.menu-box > div > .looks,
+.menu-box > div > .looks:hover {
+  padding: 8px;
+  background: none;
+}
+.looks button,
+.looks label {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+}
+.looks i {
+  display: grid;
+  place-items: center;
+  height: 50px;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #b9a88f 50%, #7d8ea0 50%);
+  outline: 1px solid #ffffff2e;
+}
+.looks [data-look='blur'] i {
+  background: linear-gradient(120deg, #b9a88f 20%, #7d8ea0 80%);
+}
+.looks [data-look='violet'] i {
+  background: radial-gradient(circle at 70% 15%, #9a78ff, #4b2aa8 60%, #150d2b);
+}
+.looks [data-look='paper'] i {
+  background: radial-gradient(circle at 70% 15%, #fffaf0, #eee4d2 60%, #cdbfa9);
+}
+.looks [data-look='night'] i {
+  background: radial-gradient(circle at 70% 15%, #39415e, #1b2036 60%, #0b0d18);
+}
+.looks [data-look='own'] i {
+  background: none;
+  outline: 1px dashed #ffffff66;
+}
+.looks [aria-pressed='true'] i,
+.looks [data-on='true'] i {
+  outline: 3px solid var(--main);
+}
+.looks label:focus-within i,
+.looks button:focus-visible i {
+  outline: 3px solid var(--second);
+}
+.looks input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.looks[aria-busy='true'] {
+  opacity: 0.55;
 }

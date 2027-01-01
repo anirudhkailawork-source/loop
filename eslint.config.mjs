@@ -2,7 +2,7 @@ import hooks from 'eslint-plugin-react-hooks';
 import ts from 'typescript-eslint';
 
 export default ts.config(
-  { ignores: ['.next/**', '.data/**', '.claude-logs/**', 'next-env.d.ts'] },
+  { ignores: ['public/**', '.next/**', '.data/**', '.claude-logs/**', 'next-env.d.ts'] },
   ...ts.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

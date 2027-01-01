@@ -6,7 +6,7 @@ export function proxy(req: NextRequest) {
   const embed = req.nextUrl.pathname.startsWith('/embed/');
   const csp = [
     `default-src 'self'`,
-    `script-src 'self' 'nonce-${n}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
+    `script-src 'self' 'nonce-${n}' 'strict-dynamic' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ''}`,
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self' blob: data:`,
     `media-src 'self' blob:`,

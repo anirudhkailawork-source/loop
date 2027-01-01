@@ -68,7 +68,7 @@ try {
     await a.click('.tool:has-text("Ask")');
     await a.fill('.ask-sheet input', 'Is this ready to ship?');
     await a.click('text=Pin question');
-    await a.click('.menu-box summary');
+    await a.click('summary[aria-label=More]');
     await a.click('text=/Mark step/');
     await a.click('.tool:has-text("Cover")');
     const c = await a.locator('.stage canvas').boundingBox();
@@ -166,7 +166,7 @@ try {
     ok('viewer sees the decision', true);
     // edits really remove things
     const e1 = d2.video.duration_ms;
-    await a.click('.menu-box summary');
+    await a.click('summary[aria-label=More]');
     await a.click('text=Trim or cover');
     await a.evaluate(async () => {
       const v = document.querySelector('video');
