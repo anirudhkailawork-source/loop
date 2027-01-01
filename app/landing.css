@@ -1,4 +1,4 @@
-/* The front door: one picture from edge to edge with the product playing in it, then what it does, an example morning, and questions. */
+/* The front door: one picture from edge to edge with the product playing in it, then a ring that closes (closing.css), a film of the app (film.css), and what happens when things go wrong. */
 .landing {
   --edge: clamp(14px, 2.6vw, 40px);
   --wide: min(100vw, 1480px);
@@ -189,236 +189,26 @@
   padding: clamp(60px, 8vw, 120px) 0;
   scroll-margin-top: 20px;
 }
-.landing main section + section {
+.mishaps {
+  margin: 0;
+}
+.mishaps > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: baseline;
+  gap: 8px 24px;
+  padding: clamp(20px, 2.4vw, 34px) 0;
   border-top: 1px solid var(--line);
 }
-.reasons {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-.reasons article {
-  display: grid;
-  align-content: start;
-  padding: 14px 14px 34px;
-  border-radius: 28px;
-  background: url('/stage.jpg') 50% 0 / auto 200% no-repeat #120b24;
-  color: var(--light);
-}
-.reasons article:nth-child(2) {
-  background: linear-gradient(200deg, #a583e6, #6b4e9b 46%, #4a3470);
-}
-.reasons article:nth-child(3) {
-  background: linear-gradient(200deg, #6f8a47, #43552a 46%, #2c3819);
-}
-.reasons h3 {
-  margin: 24px 14px 8px;
-  font-size: 25px;
-  font-weight: 500;
+.mishaps dt {
+  font-size: clamp(25px, 2.5vw, 38px);
   letter-spacing: -0.04em;
 }
-.reasons p {
-  margin: 0 14px;
-  max-width: 38ch;
-  color: #ffffffd9;
-}
-.reason-try {
-  display: grid;
-  place-items: center;
-  height: 300px;
-  padding: 20px;
-  color: var(--ink);
-}
-.slip {
-  display: grid;
-  width: min(290px, 100%);
-  padding: 8px 20px;
-  border: 0;
-  border-radius: 22px;
-  background: var(--card);
-  box-shadow: 0 24px 50px -20px var(--shade-3);
-  text-align: left;
-}
-button.slip {
-  cursor: pointer;
-}
-.slip > * {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 54px;
-}
-.slip > * + * {
-  border-top: 1px solid var(--shade);
-}
-.slip b {
-  font-weight: 600;
-}
-.slip > span {
-  justify-content: space-between;
-  color: var(--dim);
-}
-.slip > span b {
-  color: var(--ink);
-}
-.slip i {
-  position: absolute;
-  right: -8px;
-  top: 9px;
-  bottom: 9px;
-  width: 96px;
-  border-radius: 6px;
-  background: var(--ink);
-  transform-origin: right;
-  transform: scaleX(0);
-  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
-}
-.slip i[data-on='true'] {
-  transform: none;
-}
-.slip input {
-  appearance: none;
-  position: relative;
-  width: 46px;
-  height: 28px;
-  min-height: 0;
-  margin-left: auto;
-  border: 0;
-  border-radius: 99px;
-  background: var(--line);
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.slip input::before {
-  content: '';
-  position: absolute;
-  left: 3px;
-  top: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--card);
-  transition: transform 0.2s;
-}
-.slip input:checked {
-  background: var(--main);
-}
-.slip input:checked::before {
-  transform: translateX(18px);
-}
-.takes {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  width: 100%;
-}
-.takes button {
-  display: grid;
-  align-content: space-between;
-  justify-items: start;
-  width: min(270px, 100%);
-  aspect-ratio: 16 / 10;
-  padding: 20px;
-  border: 0;
-  border-radius: 22px;
-  background: var(--card);
-  color: var(--ink);
-  box-shadow:
-    10px -10px 0 -3px var(--glass),
-    20px -20px 0 -6px var(--glass);
-  cursor: pointer;
-  animation: rise 0.4s cubic-bezier(0.2, 0.9, 0.2, 1);
-}
-.takes b {
-  font-size: 58px;
-}
-.takes p {
-  color: var(--paper);
-  font-weight: 550;
-}
-
-/* An example morning */
-.morning {
-  display: grid;
-  grid-template-columns: 1fr 1fr 2fr 1.15fr;
+.mishaps dd {
+  max-width: 34ch;
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.morning li {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 16px;
-  padding-right: 8px;
-  border-left: 1px solid var(--line);
-}
-.morning time {
-  padding-left: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.morning li > div {
-  min-height: 168px;
-  margin-left: 8px;
-  padding: 20px 22px;
-  border-radius: 22px;
-  background: var(--cool);
-  color: var(--deep);
-}
-.morning li:nth-child(3) > div {
-  background: var(--main);
-  color: var(--paper);
-}
-.morning li:nth-child(4) > div {
-  background: var(--forest);
-  color: var(--paper);
-}
-.morning h3 {
-  margin-bottom: 6px;
-  font-size: 24px;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-}
-.morning p {
-  max-width: 40ch;
-}
-
-.questions {
-  max-width: 900px;
-  border-top: 1px solid var(--ink);
-}
-.questions details {
-  border-bottom: 1px solid var(--line);
-}
-.questions summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 20px 2px;
-  font-size: clamp(19px, 1.7vw, 23px);
-  letter-spacing: -0.03em;
-  list-style: none;
-  cursor: pointer;
-}
-.questions summary::-webkit-details-marker {
-  display: none;
-}
-.questions summary::after {
-  content: '+';
-  font-size: 28px;
-  font-weight: 300;
-  line-height: 1;
-  transition: transform 0.2s;
-}
-.questions [open] summary::after {
-  transform: rotate(45deg);
-}
-.questions p {
-  max-width: 62ch;
-  padding: 0 2px 24px;
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.4;
   color: var(--dim);
 }
 
@@ -459,25 +249,9 @@ button.slip {
 .foot a:hover {
   text-decoration: underline;
 }
-@media (max-width: 960px) {
-  .reasons {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (max-width: 900px) {
   .facts {
     grid-template-columns: 1fr 1fr;
-  }
-  .morning {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-  .morning li {
-    padding-right: 0;
-    gap: 8px;
-  }
-  .morning li > div {
-    min-height: 0;
   }
   /* The ring stands around the example, lower on the page. */
   .hero::before {
@@ -517,6 +291,9 @@ button.slip {
   }
 }
 @media (max-width: 640px) {
+  .mishaps > div {
+    grid-template-columns: 1fr;
+  }
   .wide-only {
     display: none;
   }

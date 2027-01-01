@@ -50,7 +50,7 @@ Start reading at `server/access.ts`, which holds every permission rule. `server/
 | `server/` | Permissions, sign-in, database and storage |
 | `server/routes/` | The API, one file per subject |
 | `db/` | Database schema |
-| `scripts/make-*.mjs` | Draw the example video and the violet light on the home page |
+| `scripts/make-*.mjs` | Draw the example video and the violet light, and film the running app for the home page |
 | `tests/` | Unit, permission, account, browser, feature and stalled-video tests |
 | `scripts/` | Local setup, migration and deployment |
 

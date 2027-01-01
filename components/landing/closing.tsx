@@ -36,7 +36,6 @@ export function Closing() {
           </div>
         </div>
       </div>
-      <div className="dawn" />
     </section>
   );
 }

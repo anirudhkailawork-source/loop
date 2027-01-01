@@ -4,6 +4,7 @@ import './studio.css';
 import './library.css';
 import './landing.css';
 import './closing.css';
+import './film.css';
 import './page.css';
 import type { Metadata, Viewport } from 'next';
 import { Archivo, Hanken_Grotesk } from 'next/font/google';

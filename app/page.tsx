@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { Ic, Logo } from '@/components/bits';
 import { Closing } from '@/components/landing/closing';
 import { Demo } from '@/components/landing/demo';
-import { Reasons } from '@/components/landing/reasons';
-import { Facts, Questions, Timeline } from '@/components/landing/story';
+import { Film } from '@/components/landing/film';
+import { Facts, Mishaps } from '@/components/landing/story';
 import { currentUser } from '@/server/auth';
 
 export default async function Page() {
@@ -16,7 +16,7 @@ export default async function Page() {
           <Logo href="/" />
           <nav className="float wide-only" aria-label="On this page">
             <a href="#how">How it works</a>
-            <a href="#questions">Questions</a>
+            <Link href="/privacy">Privacy</Link>
           </nav>
           <nav className="row" aria-label="Account">
             {user ? (
@@ -54,26 +54,23 @@ export default async function Page() {
         <Facts />
       </section>
 
-      <Closing />
+      <div className="dark-room">
+        <Closing />
+        <section id="how" className="showing">
+          <h2>
+            One video, <span>start to finish.</span>
+          </h2>
+          <Film />
+        </section>
+        <div className="dawn" />
+      </div>
 
       <main>
         <section>
           <h2>
-            Made for the things <span>that go wrong.</span>
+            Made for the days <span>things go wrong.</span>
           </h2>
-          <Reasons />
-        </section>
-        <section id="how">
-          <h2>
-            A decision <span>before lunch.</span>
-          </h2>
-          <Timeline />
-        </section>
-        <section id="questions">
-          <h2>
-            Questions, <span>answered.</span>
-          </h2>
-          <Questions />
+          <Mishaps />
         </section>
       </main>
 

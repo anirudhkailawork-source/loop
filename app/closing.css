@@ -1,5 +1,5 @@
 /* The home page's second scene. Scrolling closes the ring. Where that is not supported, or less motion is asked for, it simply stands closed beside the three lines. */
-.closing {
+.dark-room {
   background: #0e091e;
   color: var(--light);
 }
@@ -20,7 +20,7 @@
   list-style: none;
 }
 .closing li,
-.landing main h2 {
+.landing h2:not(.big) {
   font-size: clamp(36px, 5.2vw, 84px);
   font-weight: 400;
   line-height: 1.04;
@@ -28,11 +28,11 @@
   text-wrap: balance;
 }
 .closing li span,
-.landing main h2 span {
+.landing h2:not(.big) span {
   display: block;
   color: #a79bc0;
 }
-.landing main h2 span {
+.landing main h2:not(.big) span {
   color: #7d806f;
 }
 .halo {

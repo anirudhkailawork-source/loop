@@ -1,0 +1,96 @@
+/* The home page's third scene: the app, filmed in use, with its three chapters underneath. */
+.showing {
+  display: grid;
+  gap: clamp(28px, 4vw, 60px);
+  /* Small enough that the film and its chapters fit on one screen */
+  max-width: min(var(--wide), max(700px, calc((100dvh - 200px) * 16 / 9)));
+  margin: 0 auto;
+  padding: clamp(50px, 8vw, 120px) var(--edge) clamp(20px, 4vw, 60px);
+  scroll-margin-top: -40px;
+}
+.film-screen {
+  position: relative;
+  border-radius: clamp(14px, 2vw, 28px);
+  box-shadow:
+    0 0 0 1px #ffffff2e,
+    0 0 120px -10px #7a4fd699;
+}
+.film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+  background: #0e091e;
+}
+.film-screen button {
+  position: absolute;
+  right: clamp(10px, 1.4vw, 20px);
+  bottom: clamp(10px, 1.4vw, 20px);
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #ffffff2e;
+  border-radius: 99px;
+  background: #241a42d9;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.film-screen button span {
+  margin-left: 6px;
+  font-weight: 400;
+  color: #d9cdf0;
+}
+.film ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.film li button {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 2px solid #ffffff29;
+  background: none;
+  text-align: left;
+  text-wrap: balance;
+  color: #a79bc0;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.film li i {
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 2px;
+  background: var(--light);
+  transform-origin: left;
+}
+.film li b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: clamp(21px, 1.9vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.film li button:hover,
+.film li [aria-current='true'] {
+  color: #e6def3;
+}
+.film li [aria-current='true'] b {
+  color: var(--light);
+}
+@media (max-width: 760px) {
+  .film-screen button {
+    min-height: 28px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .film ol {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
