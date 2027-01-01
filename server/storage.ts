@@ -9,13 +9,18 @@ const auth = () => ({ authorization: `Bearer ${process.env.SUPABASE_SERVICE_KEY}
 export const partPath = (asset: string, i: number) => `parts/${asset}/${i}`;
 export const posterPath = (video: string, asset: string) => `posters/${video}-${asset}`;
 
-/** A sleeping server can wake up holding a dead line to storage. Notice it soon and try once more on a new one; both reads and writes are safe to repeat. */
+const ANSWER_MS = [4_000, 8_000, 20_000];
+/** A server that slept can hold dead lines to storage. A silent one is given up soon and another is tried: both reads and writes are safe to repeat. */
 async function steady(address: string, init: RequestInit) {
-  try {
-    return await fetch(address, { ...init, signal: AbortSignal.timeout(8_000) });
-  } catch {
-    return fetch(address, { ...init, signal: AbortSignal.timeout(20_000) });
+  for (const limit of ANSWER_MS) {
+    try {
+      const r = await fetch(address, { ...init, signal: AbortSignal.timeout(limit) });
+      return { ok: r.ok, status: r.status, body: new Uint8Array(await r.arrayBuffer()) };
+    } catch (e) {
+      console.error('storage did not answer within', limit, e instanceof Error ? e.name : e);
+    }
   }
+  throw new Error('Storage did not answer');
 }
 
 export async function put(path: string, body: Uint8Array, type: string) {
@@ -41,15 +46,14 @@ export async function get(path: string, from?: number, to?: number): Promise<Uin
     cache: 'no-store',
   });
   if (!r.ok) throw new Error(`storage read failed: ${r.status}`);
-  const b = new Uint8Array(await r.arrayBuffer());
-  return from !== undefined && r.status === 200 ? b.subarray(from, to! + 1) : b; // storage ignored the range
+  return from !== undefined && r.status === 200 ? r.body.subarray(from, to! + 1) : r.body; // storage ignored the range
 }
 async function drop(paths: string[]) {
   if (local) {
     await Promise.all(paths.map(p => rm(join(ROOT, p), { force: true })));
     return;
   }
-  const r = await fetch(`${process.env.SUPABASE_URL}/storage/v1/object/${BUCKET}`, {
+  const r = await steady(`${process.env.SUPABASE_URL}/storage/v1/object/${BUCKET}`, {
     method: 'DELETE',
     headers: { ...auth(), 'content-type': 'application/json' },
     body: JSON.stringify({ prefixes: paths }),

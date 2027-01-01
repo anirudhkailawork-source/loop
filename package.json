@@ -14,7 +14,8 @@
     "check": "npm run typecheck && npm run lint && prettier --check . && npm run test:unit",
     "test:unit": "node --import tsx --test tests/unit.mjs",
     "test:access": "node --env-file=.env.local tests/access.mjs",
-    "test:browser": "node tests/e2e.mjs && node tests/features.mjs && node tests/account.mjs && node tests/stall.mjs"
+    "test:browser": "node tests/e2e.mjs && node tests/features.mjs && node tests/account.mjs && node tests/stall.mjs",
+    "test:asleep": "node --conditions=react-server --import tsx --test tests/asleep.mjs"
   },
   "dependencies": {
     "mediabunny": "^1.66.8",

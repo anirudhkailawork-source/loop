@@ -73,6 +73,7 @@ With the app running locally:
 ```
 npm run test:access    # tries to break the permissions
 npm run test:browser   # the whole journey in a real browser: a crash, a lost connection, no microphone, every feature
+npm run test:asleep    # a database connection that died while the server slept
 ```
 
 GitHub runs `check` and the permission tests on every push.

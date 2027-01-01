@@ -6,6 +6,7 @@ export class ApiError extends Error {
     super(m);
   }
 }
+const WAIT_MS = 25_000;
 /** All API calls go through here, so every error reaches the person as a readable sentence. */
 export async function call<T = unknown>(path: string, method = 'GET', body?: unknown): Promise<T> {
   let r: Response;
@@ -14,8 +15,10 @@ export async function call<T = unknown>(path: string, method = 'GET', body?: unk
       method,
       headers: body === undefined ? undefined : { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(WAIT_MS),
     });
-  } catch {
+  } catch (e) {
+    if (e instanceof Error && e.name === 'TimeoutError') throw new ApiError(0, 'Loop took too long to answer. Please try again.');
     throw new ApiError(0, 'You seem to be offline. Check your connection and try again.');
   }
   const j = await r.json().catch(() => ({}));

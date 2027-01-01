@@ -18,19 +18,15 @@ function connect() {
     onnotice() {},
   });
 }
-/**
- * Connects on first use, so a build without a database still works.
- * A sleeping server is frozen, timers included, and its connections can die without it noticing. After a quiet spell the
- * old ones are dropped, so the first visitor never waits on a dead line.
- */
+/** Drops every open connection. Unfinished transactions on them are rolled back by the database. */
+function hangUp() {
+  const old = g.loopSql;
+  g.loopSql = undefined;
+  void old?.end({ timeout: 5 }).catch(() => {});
+}
+/** Connects on first use, so a build without a database still works. */
 function live() {
-  const now = Date.now();
-  if (!local && g.loopSql && now - (g.loopUsed ?? now) > 15_000) {
-    const old = g.loopSql;
-    g.loopSql = undefined;
-    void old.end({ timeout: 5 }).catch(() => {});
-  }
-  g.loopUsed = now;
+  g.loopUsed = Date.now();
   return (g.loopSql ??= connect());
 }
 export const sql = new Proxy(function () {} as unknown as postgres.Sql, {
@@ -41,3 +37,31 @@ export const sql = new Proxy(function () {} as unknown as postgres.Sql, {
     return typeof v === 'function' ? v.bind(c) : v;
   },
 });
+
+const QUIET_MS = 4_000;
+const ANSWER_MS = [2_500, 5_000, 10_000];
+/**
+ * Called before a request does any work. A sleeping server is frozen, timers included, and its connections can die
+ * without it noticing. So after a quiet spell a new line is opened and has to answer before anything depends on it.
+ */
+export async function awake(canSleep = !local) {
+  if (!canSleep || Date.now() - (g.loopUsed ?? 0) < QUIET_MS) return;
+  for (const limit of ANSWER_MS) {
+    hangUp();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tooLate = new Promise<false>(done => {
+      timer = setTimeout(() => done(false), limit);
+    });
+    const answered = await Promise.race([
+      sql`select 1`.then(
+        () => true,
+        () => false,
+      ),
+      tooLate,
+    ]);
+    clearTimeout(timer);
+    if (answered) return;
+    console.error('database line was dead, opening another');
+  }
+  throw new Error('The database did not answer');
+}

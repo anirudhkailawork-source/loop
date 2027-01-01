@@ -1,5 +1,6 @@
 import 'server-only';
 import { Fail } from './access';
+import { awake } from './db';
 import type { Handler, Routes } from './http';
 import { accounts } from './routes/accounts';
 import { links } from './routes/links';
@@ -29,6 +30,7 @@ async function answer(req: Request, path: string): Promise<Response> {
   const matching = routes.filter(r => r.pattern.test(path));
   const route = matching.find(r => r.method === req.method);
   if (!route) throw new Fail(matching.length ? 405 : 404, 'Not found');
+  await awake();
   const params = { ...route.pattern.exec(path)?.groups };
   const out = await route.handler({ req, url: new URL(req.url), params });
   return out instanceof Response ? out : Response.json(out ?? { ok: true }, { headers: NO_STORE });

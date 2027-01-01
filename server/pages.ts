@@ -2,7 +2,9 @@ import 'server-only';
 import { notFound, redirect } from 'next/navigation';
 import { currentUser } from './auth';
 import { Fail } from './access';
+import { awake } from './db';
 export async function signedIn(next: string) {
+  await awake();
   const u = await currentUser();
   if (!u) redirect(`/login?next=${encodeURIComponent(next)}`);
   return u;
