@@ -67,6 +67,11 @@ export function Studio(props: StudioProps) {
                 ) : (
                   <>
                     <Transport s={s} />
+                    {!request && (
+                      <button className="round" aria-label="Start over" title="Start over" onClick={() => void s.actions.startOver()}>
+                        <Icon name="again" />
+                      </button>
+                    )}
                     <span className="grow" />
                     <div className="tools">
                       <Tool icon="cover" on={drawing} onClick={() => setDrawing(!drawing)}>
@@ -83,7 +88,6 @@ export function Studio(props: StudioProps) {
                           <button onClick={s.actions.camera}>{s.rec!.showCamera ? 'Hide my camera' : 'Show my camera'}</button>
                         )}
                         {!request && <button onClick={s.actions.chapter}>Mark step {s.rec!.chapters.length + 1}</button>}
-                        {!request && <button onClick={() => void s.actions.startOver()}>Start over</button>}
                         {float.can && <button onClick={() => void float.open()}>Float the controls</button>}
                       </Menu>
                     </div>

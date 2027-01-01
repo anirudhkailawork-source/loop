@@ -72,27 +72,37 @@ export function Setup({ s, request }: { s: Studio; request?: Request }) {
               Screen
             </Switch>
           )}
-          <Switch icon="camera" on={c.camera} onClick={() => flip('camera')}>
-            Camera
-          </Switch>
-          <Switch icon="mic" on={c.mic} onClick={() => flip('mic')}>
-            Mic
-          </Switch>
+          <span className="with-device">
+            <Switch icon="camera" on={c.camera} onClick={() => flip('camera')}>
+              Camera
+            </Switch>
+            {c.camera && (
+              <Device
+                label="Which camera"
+                kind="videoinput"
+                devices={devices}
+                id={c.cameraId}
+                onPick={cameraId => s.setChoices({ ...c, cameraId })}
+              />
+            )}
+          </span>
+          <span className="with-device">
+            <Switch icon="mic" on={c.mic} onClick={() => flip('mic')}>
+              Mic
+            </Switch>
+            {c.mic && (
+              <Device
+                label="Which microphone"
+                kind="audioinput"
+                devices={devices}
+                id={c.micId}
+                onPick={micId => s.setChoices({ ...c, micId })}
+              />
+            )}
+          </span>
         </div>
         <span className="grow" />
         <Menu label="Recording settings" up stay>
-          {c.mic && (
-            <Device label="Microphone" kind="audioinput" devices={devices} id={c.micId} onPick={micId => s.setChoices({ ...c, micId })} />
-          )}
-          {c.camera && (
-            <Device
-              label="Camera"
-              kind="videoinput"
-              devices={devices}
-              id={c.cameraId}
-              onPick={cameraId => s.setChoices({ ...c, cameraId })}
-            />
-          )}
           {c.screen && (
             <label className="c">
               <input type="checkbox" checked={c.sound} onChange={() => flip('sound')} />
@@ -144,14 +154,14 @@ function useDevices() {
 
 type DeviceProps = { label: string; kind: MediaDeviceKind; devices: MediaDeviceInfo[]; id: string; onPick: (id: string) => void };
 
-/** Only worth showing when there is something to choose. */
+/** A small arrow on the switch. Only there when there is something to choose. */
 function Device({ label, kind, devices, id, onPick }: DeviceProps) {
   const found = devices.filter(d => d.kind === kind);
   if (found.length < 2) return null;
   return (
-    <label className="device">
-      {label}
-      <select value={id} onChange={e => onPick(e.target.value)}>
+    <span className="device">
+      <Icon name="down" size={18} />
+      <select aria-label={label} title={label} value={id} onChange={e => onPick(e.target.value)}>
         <option value="">Chosen by your browser</option>
         {found.map(d => (
           <option key={d.deviceId} value={d.deviceId}>
@@ -159,7 +169,7 @@ function Device({ label, kind, devices, id, onPick }: DeviceProps) {
           </option>
         ))}
       </select>
-    </label>
+    </span>
   );
 }
 

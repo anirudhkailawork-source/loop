@@ -1020,15 +1020,6 @@ textarea.about::placeholder {
   font-weight: 500;
   white-space: nowrap;
 }
-.menu-box .device {
-  display: grid;
-  gap: 6px;
-  font-size: 14px;
-}
-.menu-box .device select {
-  width: 100%;
-  min-width: 220px;
-}
 .menu-box label.c small {
   display: block;
   max-width: 230px;

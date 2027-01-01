@@ -114,6 +114,38 @@
   box-shadow: inset 0 0 0 1.5px var(--shade);
   color: var(--dim);
 }
+.with-device {
+  position: relative;
+  display: inline-flex;
+}
+.with-device:has(.device) .tool {
+  padding-right: 42px;
+}
+.device {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  border-radius: 0 99px 99px 0;
+  color: var(--card);
+}
+.device:hover,
+.device:focus-within {
+  background: #17102b1f;
+}
+.device select {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.device option {
+  color: var(--ink);
+  background: var(--card);
+}
 .tool::before {
   content: '';
   position: absolute;

@@ -138,8 +138,7 @@ const parts = {
     await a.click('.lobby-go button');
     await a.waitForSelector('[data-stop]', { timeout: 30000 });
     await a.waitForTimeout(6000);
-    await a.click('.deck .menu-box summary');
-    await a.click('text=Start over');
+    await a.click('[aria-label="Start over"]');
     await a.waitForSelector('.countdown');
     await a.waitForSelector('[data-stop]', { timeout: 30000 });
     await a.waitForTimeout(3000);
@@ -161,7 +160,6 @@ const parts = {
     ok('the first take is gone from the library', (await a.locator('.video-card').count()) === 1);
 
     await a.goto(`${U}/record`);
-    await a.click('.menu-box summary');
     const mics = a.locator('.device select option');
     await mics.nth(1).waitFor({ state: 'attached', timeout: 8000 });
     ok('the microphone can be chosen', (await mics.count()) > 2);
