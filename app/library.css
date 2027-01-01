@@ -8,7 +8,8 @@
   padding: 4px;
   border-radius: 99px;
   background: var(--glass);
-  box-shadow: inset 0 0 0 1px var(--card);
+  box-shadow: inset 0 0 0 1px #ffffff2e;
+  backdrop-filter: blur(14px);
 }
 .pills button {
   height: 36px;
@@ -21,38 +22,35 @@
   font-size: 15px;
   cursor: pointer;
 }
-.pills button:hover {
+.pills button:not([aria-current='page']):hover {
   color: var(--ink);
 }
 .pills [aria-current='page'] {
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: var(--lift);
+  background: var(--light);
+  color: var(--dark);
 }
 
 .library main {
   display: grid;
   gap: 16px;
 }
+.library {
+  background:
+    linear-gradient(transparent 300px, var(--paper) 620px),
+    url('/stage.jpg') center -70px / max(100vw, 1500px) auto no-repeat var(--paper);
+}
 .banner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 400px);
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 380px);
   align-items: end;
   gap: 24px;
-  min-height: 250px;
-  padding: clamp(22px, 3vw, 40px);
-  border-radius: 32px;
-  background: var(--silk);
-  color: var(--paper);
-  box-shadow: var(--lift);
+  padding: clamp(56px, 9vw, 120px) 0 clamp(18px, 2.4vw, 32px);
+  color: var(--light);
 }
-.theatre .banner h1 {
-  max-width: 13ch;
-  margin-bottom: 22px;
-  font-size: clamp(38px, 5.2vw, 66px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.055em;
+.banner h1 {
+  max-width: 14ch;
+  margin-bottom: 24px;
+  font-size: clamp(46px, 7.6vw, 104px);
 }
 .search {
   display: flex;
@@ -61,7 +59,8 @@
   height: 54px;
   padding: 0 20px;
   border-radius: 99px;
-  background: var(--card);
+  background: #1d1534b3;
+  backdrop-filter: blur(18px);
   box-shadow: var(--lift);
 }
 .search:focus-within {
@@ -157,7 +156,7 @@
   aspect-ratio: 16 / 9;
   border-radius: 22px;
   overflow: hidden;
-  background: radial-gradient(80% 90% at 80% 0, var(--cool) 0, var(--paper) 100%);
+  background: var(--silk);
   transition:
     transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.3s;
@@ -184,7 +183,9 @@ a.video-card:hover .thumb {
   top: 12px;
   padding: 4px 11px;
   border-radius: 99px;
-  background: var(--card);
+  background: var(--night);
+  color: var(--light);
+  backdrop-filter: blur(10px);
   font-size: 13px;
   font-weight: 600;
 }
@@ -205,7 +206,7 @@ a.video-card:hover .thumb {
 }
 .chip.state[data-hot='true'] {
   background: var(--second);
-  color: var(--ink);
+  color: var(--dark);
 }
 .rescue {
   display: grid;
@@ -287,11 +288,4 @@ a.video-card:hover .thumb {
   .asked p {
     flex-basis: 100%;
   }
-}
-
-.banner .btn {
-  color: var(--ink);
-}
-.banner .search {
-  color: var(--ink);
 }

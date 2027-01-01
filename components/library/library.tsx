@@ -161,7 +161,7 @@ export function Library({ first }: { first: Workspace }) {
             <>
               <section className="banner">
                 <div>
-                  <h1>{headline(count('owed'), count('open'))}</h1>
+                  <h1 className="big">{headline(count('owed'), count('open'))}</h1>
                   <button className="btn" onClick={() => setForm('ask')}>
                     Ask someone for a video
                   </button>

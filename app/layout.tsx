@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: 'Loop: video that comes back with an answer', template: '%s | Loop' },
   description: 'Record your screen, pin a question to the moment it matters, and see who still owes you an answer.',
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#f8f6ec' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0e091e' };
 export const dynamic = 'force-dynamic';
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

@@ -1,4 +1,4 @@
-/* Violet for what you can do and for the large moments, lilac for what waits, forest green for the way in, cream for the room. */
+/* Violet for what you can do, lilac for what waits, forest green for the way in, cream for reading. The app turns the lights down: see .theatre in watch.css. */
 :root {
   --main: #6b4e9b;
   --second: #c4b1e6;
@@ -6,6 +6,8 @@
   --card: #fff;
   --ink: #1e2414;
   --paper: #f8f6ec;
+  --light: #f8f6ec; /* on a picture, in any room */
+  --dark: #17102b;
 
   --quiet: #f0eddf;
   --line: #e2decb;
@@ -89,7 +91,7 @@ h3 {
   font-size: 14px;
 }
 .ok {
-  color: var(--main);
+  color: var(--deep);
 }
 :focus-visible {
   outline: 3px solid var(--main);
@@ -157,10 +159,10 @@ h3 {
 .btn.rec {
   background: var(--main);
   border-color: var(--main);
-  color: var(--card);
+  color: var(--light);
 }
 .btn.rec:hover {
-  background: var(--deep);
+  background: color-mix(in srgb, var(--main) 84%, #000);
 }
 .btn.sm {
   min-height: 34px;
@@ -253,7 +255,7 @@ label.c {
 .world {
   position: relative;
   isolation: isolate;
-  color: var(--paper);
+  color: var(--light);
   background: var(--silk);
 }
 .world:after {
@@ -282,16 +284,16 @@ label.c {
   margin-left: -11px;
   border-radius: 99px;
   background: var(--main);
-  color: var(--card);
+  color: var(--light);
   flex: none;
 }
 .btn.rec .ic {
-  background: var(--card);
+  background: var(--light);
   color: var(--main);
 }
 .btn.ink .ic {
   background: var(--second);
-  color: var(--ink);
+  color: var(--dark);
 }
 .btn.large {
   min-height: 56px;
@@ -304,9 +306,9 @@ label.c {
   margin-left: -17px;
 }
 .world .btn:not(.plain, .rec) {
-  border-color: var(--paper);
-  background: var(--paper);
-  color: var(--ink);
+  border-color: var(--light);
+  background: var(--light);
+  color: var(--dark);
 }
 .world .btn:not(.plain, .rec):hover {
   border-color: var(--second);
@@ -398,6 +400,7 @@ label.c {
   color: var(--ink);
 }
 dialog {
+  background: var(--card);
   border: 0;
   border-radius: 28px;
   padding: 26px;

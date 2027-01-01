@@ -63,7 +63,7 @@
   margin-left: -4px;
 }
 .studio .btn.rec .dot {
-  background: var(--card);
+  background: var(--light);
 }
 
 .studio .deck {
@@ -125,7 +125,7 @@
 }
 .round.solid.stop {
   background: var(--second);
-  color: var(--ink);
+  color: var(--dark);
 }
 .round.solid.stop:hover {
   background: color-mix(in srgb, var(--second) 88%, var(--ink));
@@ -152,7 +152,7 @@
   background: var(--card);
 }
 .pinned b {
-  color: var(--main);
+  color: var(--deep);
   font-variant-numeric: tabular-nums;
 }
 
@@ -214,7 +214,7 @@
   display: grid;
   place-items: center;
   background: var(--shade-3);
-  color: var(--card);
+  color: var(--light);
   font-size: min(52cqw, 46dvh);
   animation: pop 0.8s cubic-bezier(0.2, 0.9, 0.2, 1);
 }

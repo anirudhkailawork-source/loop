@@ -116,7 +116,7 @@ export class Recorder {
     let own: MediaStream | null = null;
     if (s.screen) {
       shown = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: 24, height: { max: 2160 } },
+        video: { frameRate: 24, height: { max: s.height } }, // no larger than it is saved: shrinking every frame here would cost a slow laptop its speed
         audio: s.sound,
         systemAudio: 'include',
         surfaceSwitching: 'include',

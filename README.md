@@ -22,7 +22,7 @@ Sending a video is easy. Finding out whether anyone watched it, and what they de
 
 ## How it looks
 
-There is one object in the product: the picture. You name a recording on it, record on it, watch on it and answer on it. Large condensed type is kept for the moments that ask something of you. The large moments happen in one place, a ring of violet light on a dark floor. Everywhere else colours stay soft: a cream room, violet for what you can do, lilac for what still waits, forest green for the way in. They are set in one place, at the top of `app/globals.css`.
+There is one object in the product: the picture. You name a recording on it, record on it, watch on it and answer on it. Large condensed type is kept for the moments that ask something of you, and those happen in front of a ring of violet light. The rest of the app is that same dark room, so the picture is what gives light: violet for what you can do, lilac for what still waits, forest green for the way in. They are set in one place, at the top of `app/globals.css`.
 
 ## How it works
 

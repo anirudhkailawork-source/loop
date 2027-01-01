@@ -1,5 +1,5 @@
-// Shades of the two colours in the set
-const TONES = ['var(--warm)', 'var(--cool)', 'var(--second)', 'color-mix(in srgb, var(--main) 42%, var(--card))'];
+// Light shades of the one violet, readable in any room
+const TONES = ['#ece6f5', '#e0d6f0', '#c4b1e6', '#c1b5d7'];
 const toneOf = (name: string) => TONES[[...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % TONES.length];
 const initials = (name: string) =>
   name
