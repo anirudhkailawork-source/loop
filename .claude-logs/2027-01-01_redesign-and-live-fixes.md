@@ -232,4 +232,12 @@ add a demo video on my live website […] and embed it
 
 ## What changed
 
-An animated tour of 36 seconds now opens the "how it works" part of the home page: the whole screen or a part of it, yourself anywhere in the picture, the background, the pinned question, the answer, and who can watch. It is drawn by `scripts/make-tour.mjs`, and everyone in it is made up. The film of the real app follows it.
+An animated tour of 36 seconds now opens the "how it works" part of the home page: the whole screen or a part of it, yourself anywhere in the picture, the background, the pinned question, the answer, and who can watch. It is drawn by `scripts/make-tour.mjs`. The film of the real app follows it.
+
+## Anirudh
+
+the image in the sample can be swapped with my speaking video for realism
+
+## What changed
+
+The tour on the live site shows a clip of Anirudh, without its sound, instead of the drawn person. The backgrounds in it are made by the app's own code. The clip stays out of this repository, so the file here still has the drawing. `make-tour.mjs --camera` makes the other version from any square clip.

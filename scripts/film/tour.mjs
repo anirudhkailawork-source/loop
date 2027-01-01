@@ -12,6 +12,14 @@ export const LINES = [
   [27.6, 'You decide who can watch'],
 ];
 export const END = 31.8;
+/** When you are in the picture, and what is behind you from which second. */
+export const YOU = [10.5, 27.6];
+export const BEHIND = [
+  [0, 'none'],
+  [15.7, 'blur'],
+  [16.7, 'violet'],
+  [17.7, 'paper'],
+];
 export const LENGTH = 36;
 
 const ring = id =>
@@ -39,6 +47,7 @@ export const tour = `<link rel="stylesheet" href="https://fonts.googleapis.com/c
   iframe { left: 0; top: 0; width: 1280px; height: 720px; border: 0; transform-origin: 0 0 }
   #pick { border: 4px dashed #8159d6; border-radius: 6px; box-shadow: 0 0 0 2000px #0e091ea6 }
   #face { overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 5px #fff, 0 20px 50px -12px #0e091ecc }
+  #face canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1) }
   #face svg { display: block; width: 100%; height: 100%; transform: scale(1.06) }
   .bar { left: 50%; top: 764px; display: flex; gap: 8px; align-items: center; height: 76px; padding: 0 12px; border-radius: 99px; background: #17102bcc; box-shadow: inset 0 0 0 1.500px #ffffff24, 0 24px 60px -20px #0e091e }
   .bar b { display: flex; align-items: center; height: 52px; padding: 0 24px; border-radius: 99px; font-weight: 600 }
@@ -81,7 +90,7 @@ export const tour = `<link rel="stylesheet" href="https://fonts.googleapis.com/c
 /** Runs inside the page, once. */
 export const prepare = (page, lines, end) =>
   page.evaluate(
-    async ([html, lines, end, ink, paper]) => {
+    async ([html, lines, end, you, ink, paper]) => {
       const $ = id => document.getElementById(id);
       const frame = document.querySelector('iframe');
       frame.srcdoc = html + '<style>svg { display: none }</style>';
@@ -178,7 +187,7 @@ export const prepare = (page, lines, end) =>
 
         // You
         const face = $('face');
-        stay(face, t, 10.5, 27.6, 0);
+        stay(face, t, ...you, 0);
         const [fx, fy, fr] = at(t, [
           [11.1, [560, 620, 88]],
           [12.9, [1056, 284, 88]],
@@ -188,19 +197,21 @@ export const prepare = (page, lines, end) =>
           [19.5, [1062, 624, 80]],
         ]);
         Object.assign(face.style, { left: `${fx - fr}px`, top: `${fy - fr}px`, width: `${fr * 2}px`, height: `${fr * 2}px` });
-        $('room').style.filter = `blur(${at(t, [
-          [15.7, 0],
-          [16.1, 9],
-        ])}px)`;
-        $('walls').style.opacity = at(t, [
-          [16.7, 0],
-          [17, 1],
-        ]);
-        $('wall').style.fill = t < 17.7 ? '#6a45d6' : '#eee4d2';
-        $('me').style.transform = `translate(${Math.sin(t * 1.3) * 1.6}px, ${Math.sin(t * 2.1) * 1.2}px)`;
-        $('eyes').style.transform = `translateY(${t % 2.7 < 0.1 ? 84 : 0}px) scaleY(${t % 2.7 < 0.1 ? 0.1 : 1})`;
-        const say = t < 22.8 ? 3 + 4 * Math.abs(Math.sin(t * 7) * Math.sin(t * 2.3)) : 4;
-        $('mouth').setAttribute('d', `M92 113q10 ${say} 21 0q-10 ${say * 2.4} -21 0z`);
+        if ($('room')) {
+          $('room').style.filter = `blur(${at(t, [
+            [15.7, 0],
+            [16.1, 9],
+          ])}px)`;
+          $('walls').style.opacity = at(t, [
+            [16.7, 0],
+            [17, 1],
+          ]);
+          $('wall').style.fill = t < 17.7 ? '#6a45d6' : '#eee4d2';
+          $('me').style.transform = `translate(${Math.sin(t * 1.3) * 1.6}px, ${Math.sin(t * 2.1) * 1.2}px)`;
+          $('eyes').style.transform = `translateY(${t % 2.7 < 0.1 ? 84 : 0}px) scaleY(${t % 2.7 < 0.1 ? 0.1 : 1})`;
+          const say = t < 22.8 ? 3 + 4 * Math.abs(Math.sin(t * 7) * Math.sin(t * 2.3)) : 4;
+          $('mouth').setAttribute('d', `M92 113q10 ${say} 21 0q-10 ${say * 2.4} -21 0z`);
+        }
 
         // What is under the window
         stay($('tools'), t, 3, 14.4);
@@ -268,5 +279,5 @@ export const prepare = (page, lines, end) =>
           part(t, 28.2, 0.3) * (1 - part(t, 31, 0.3));
       };
     },
-    [shop(), lines, end, INK, PAPER],
+    [shop(), lines, end, YOU, INK, PAPER],
   );
