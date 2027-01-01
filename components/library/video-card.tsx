@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { ago, clock } from '@/lib/call';
+import type { VideoSummary } from '@/lib/types';
 import { Ring } from '../bits';
 
-type Props = { v: any; busy: boolean; progress: number | null; canRescue: boolean; onRescue: () => void; onDelete: () => void };
+type Props = { v: VideoSummary; busy: boolean; progress: number | null; canRescue: boolean; onRescue: () => void; onDelete: () => void };
 
 export function VideoCard({ v, busy, progress, canRescue, onRescue, onDelete }: Props) {
   if (v.status === 'recording')
@@ -23,7 +24,7 @@ export function VideoCard({ v, busy, progress, canRescue, onRescue, onDelete }: 
 }
 
 /** Where this loop stands. */
-function State({ v }: { v: any }) {
+function State({ v }: { v: VideoSummary }) {
   if (v.closed_at) return <span className="chip state">Decided</span>;
   if (!v.mine)
     return (

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { backup, type Unsent } from '@/lib/backup';
 import { call } from '@/lib/call';
+import type { VideoSummary, Workspace } from '@/lib/types';
 import { Ic, Logo, useAct } from '../bits';
 import { Menu } from '../menu';
 import { Face } from '../watch/face';
@@ -14,7 +15,7 @@ import { VideoCard } from './video-card';
 
 type View = 'videos' | 'requests' | 'people';
 const VIEWS: Record<View, string> = { videos: 'Videos', requests: 'Requests', people: 'People' };
-const FILTERS: Record<string, { name: string; has: (v: any) => boolean }> = {
+const FILTERS: Record<string, { name: string; has: (v: VideoSummary) => boolean }> = {
   all: { name: 'All', has: () => true },
   owed: { name: 'Waiting on you', has: v => !v.mine && v.owed > 0 && !v.closed_at },
   open: { name: 'Waiting on others', has: v => v.mine && v.asks > 0 && !v.closed_at },
@@ -22,7 +23,7 @@ const FILTERS: Record<string, { name: string; has: (v: any) => boolean }> = {
 };
 const REFRESH_MS = 20000;
 
-export function Library({ first }: { first: any }) {
+export function Library({ first }: { first: Workspace }) {
   const [d, setData] = useState(first);
   const [view, setView] = useState<View>('videos');
   const [filter, setFilter] = useState('all');
@@ -35,8 +36,8 @@ export function Library({ first }: { first: any }) {
 
   const base = `workspaces/${d.space.id}`;
   const admin = d.role !== 'member';
-  const me = d.members.find((m: any) => m.id === d.me)?.name ?? 'You';
-  const refresh = async () => setData(await call(base));
+  const me = d.members.find(m => m.id === d.me)?.name ?? 'You';
+  const refresh = async () => setData(await call<Workspace>(base));
   const change = (path: string, method: string, body?: object) =>
     act(async () => {
       await call(path, method, body);
@@ -47,7 +48,7 @@ export function Library({ first }: { first: any }) {
     void backup.list().then(setUnsent);
     const timer = setInterval(() => {
       if (!document.hidden)
-        call(base)
+        call<Workspace>(base)
           .then(setData)
           .catch(() => {});
     }, REFRESH_MS);
@@ -57,7 +58,7 @@ export function Library({ first }: { first: any }) {
   const shown = useMemo(() => {
     const words = find.toLowerCase();
     return d.videos.filter(
-      (v: any) =>
+      v =>
         FILTERS[filter].has(v) &&
         (!folder || v.folder_id === folder) &&
         `${v.title} ${v.words || ''} ${v.owner}`.toLowerCase().includes(words),
@@ -65,7 +66,7 @@ export function Library({ first }: { first: any }) {
   }, [d, filter, folder, find]);
 
   /** Sends what is still on this computer, then rebuilds a proper file from it. */
-  const rescue = (v: any) =>
+  const rescue = (v: VideoSummary) =>
     act(async () => {
       setSaving({ id: v.id, p: 0 });
       try {
@@ -115,8 +116,8 @@ export function Library({ first }: { first: any }) {
             }
           >
             {d.spaces
-              .filter((s: any) => s.id !== d.space.id)
-              .map((s: any) => (
+              .filter(s => s.id !== d.space.id)
+              .map(s => (
                 <a key={s.id} href={`/w/${s.id}`}>
                   Go to {s.name}
                 </a>
@@ -193,7 +194,7 @@ export function Library({ first }: { first: any }) {
                         <span className="num">{count(k)}</span>
                       </button>
                     ))}
-                  {d.folders.map((f: any) => (
+                  {d.folders.map(f => (
                     <button
                       key={f.id}
                       aria-pressed={folder === f.id}
@@ -219,7 +220,7 @@ export function Library({ first }: { first: any }) {
                 </div>
                 {shown.length === 0 && <p className="dim">Nothing here matches.</p>}
                 <div className="grid">
-                  {shown.map((v: any) => (
+                  {shown.map(v => (
                     <VideoCard
                       key={v.id}
                       v={v}

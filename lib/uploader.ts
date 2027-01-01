@@ -34,8 +34,8 @@ export class Uploader {
 
   private write({ data, position }: StreamTargetChunk) {
     if (this.error) throw this.error;
-    let d = data.slice(),
-      at = position;
+    let d = data.slice();
+    let at = position;
     if (at < this.sent) {
       // a change to bytes already sent
       const n = Math.min(d.length, this.sent - at);
@@ -48,9 +48,9 @@ export class Uploader {
     }
     if (at < this.size) {
       // a change to bytes still waiting here
-      const all = this.join(),
-        o = at - this.sent,
-        n = Math.min(d.length, all.length - o);
+      const all = this.join();
+      const o = at - this.sent;
+      const n = Math.min(d.length, all.length - o);
       all.set(d.subarray(0, n), o);
       this.waiting = [all];
       d = d.subarray(n);
@@ -88,8 +88,8 @@ export class Uploader {
     this.queue = this.queue.then(async () => {
       await saved;
       for (let n = 0; !this.error; n++) {
-        let status = 0,
-          msg = '';
+        let status = 0;
+        let msg = '';
         try {
           const r = await fetch(`/api/assets/${this.up.asset}/parts/${i}?k=${this.up.key}`, {
             method: 'PUT',

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { call } from '@/lib/call';
+import type { Cover } from '@/lib/edit';
 import { Copy, Logo } from '../bits';
 import { Answers } from './answers';
 import { asText } from './as-text';
@@ -15,17 +16,18 @@ import { Icon } from '../watch/icon';
 import { Outcome } from '../watch/outcome';
 import { Player } from '../watch/player';
 import { Talk } from '../watch/talk';
-import { useWatch, type Data, type W } from '../watch/use-watch';
+import type { Insights, Watched } from '@/lib/types';
+import { useWatch } from '../watch/use-watch';
 type Panel = 'share' | 'views' | 'edit';
 const PANELS: Record<Panel, string> = { share: 'Links', views: 'Views', edit: 'Edit video' };
 
-export function VideoPage({ first, space, fresh }: { first: Data; space: string; fresh?: boolean }) {
+export function VideoPage({ first, space, fresh }: { first: Watched; space: string; fresh?: boolean }) {
   const [view, setView] = useState<string | null>(null);
   const w = useWatch(first, undefined, view);
   const { video: v, owner } = w.data;
   const [panel, setPanel] = useState<Panel | null>(null);
   const [drawing, setDrawing] = useState(false);
-  const [covers, setCovers] = useState<any[]>([]);
+  const [covers, setCovers] = useState<Cover[]>([]);
   const [ready, setReady] = useState(!!fresh);
   const token = useMainLink(v.id, owner);
   const edit = () => {
@@ -42,7 +44,7 @@ export function VideoPage({ first, space, fresh }: { first: Data; space: string;
   }, [v.title]);
   useEffect(() => {
     if (!owner)
-      void call(`videos/${v.id}/open`, 'POST', {})
+      void call<{ view: string | null }>(`videos/${v.id}/open`, 'POST', {})
         .then(r => setView(r.view))
         .catch(() => {});
   }, [owner, v.id]);
@@ -149,8 +151,8 @@ function useMainLink(id: string, owner: boolean) {
   const [token, setToken] = useState('');
   useEffect(() => {
     if (owner)
-      void call(`videos/${id}/insights`)
-        .then(d => setToken(d.links.find((l: any) => !l.revoked_at)?.token ?? ''))
+      void call<Insights>(`videos/${id}/insights`)
+        .then(d => setToken(d.links.find(l => !l.revoked_at)?.token ?? ''))
         .catch(() => {});
   }, [id, owner]);
   return token;

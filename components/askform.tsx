@@ -8,11 +8,11 @@ export function AskForm({
   onSave: (a: { kind: 'approve' | 'choice' | 'text'; prompt: string; options: string[] }) => Promise<unknown>;
   onCancel: () => void;
 }) {
-  const [kind, setKind] = useState<'approve' | 'choice' | 'text'>('approve'),
-    [prompt, setPrompt] = useState(''),
-    [o, setO] = useState(['', '']),
-    { busy, error, act } = useAct(),
-    opts = o.map(x => x.trim()).filter(Boolean);
+  const [kind, setKind] = useState<'approve' | 'choice' | 'text'>('approve');
+  const [prompt, setPrompt] = useState('');
+  const [o, setO] = useState(['', '']);
+  const { busy, error, act } = useAct();
+  const opts = o.map(x => x.trim()).filter(Boolean);
   return (
     <form
       className="stack"

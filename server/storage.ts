@@ -2,12 +2,12 @@ import 'server-only';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { local, sql } from './db';
-const BUCKET = 'videos',
-  ROOT = join(process.cwd(), '.data/files');
+const BUCKET = 'videos';
+const ROOT = join(process.cwd(), '.data/files');
 const url = (p: string) => `${process.env.SUPABASE_URL}/storage/v1/object/${BUCKET}/${p}`;
 const auth = () => ({ authorization: `Bearer ${process.env.SUPABASE_SERVICE_KEY}`, apikey: process.env.SUPABASE_SERVICE_KEY! });
 export const partPath = (asset: string, i: number) => `parts/${asset}/${i}`;
-export const posterPath = (video: string) => `posters/${video}`;
+export const posterPath = (video: string, asset: string) => `posters/${video}-${asset}`;
 
 /** A sleeping server can wake up holding a dead line to storage. Notice it soon and try once more on a new one; both reads and writes are safe to repeat. */
 async function steady(address: string, init: RequestInit) {

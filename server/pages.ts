@@ -16,4 +16,4 @@ export async function orMissing<T>(p: Promise<T>): Promise<T> {
   }
 }
 /** Dates become text, exactly as the API sends them, so pages and later refreshes always match. */
-export const plain = <T>(x: T): any => JSON.parse(JSON.stringify(x));
+export const plain = <T>(x: unknown) => JSON.parse(JSON.stringify(x)) as T;

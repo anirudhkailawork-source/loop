@@ -89,6 +89,11 @@ export function Studio(props: StudioProps) {
                   </>
                 ))}
             </div>
+            {s.rec?.missing && s.phase !== 'saving' && (
+              <p className="notice" role="status">
+                Recording without your {s.rec.missing}. It was not found, or your browser blocked it.
+              </p>
+            )}
             {(s.error || s.net.error) && (
               <p className="notice" role="alert">
                 {s.error || s.net.error}
@@ -186,7 +191,7 @@ function useFloating(live: boolean) {
   }, [live, win]);
   const open = async () => {
     try {
-      const w: Window = await (window as any).documentPictureInPicture.requestWindow({ width: 460, height: 110 });
+      const w = await window.documentPictureInPicture!.requestWindow({ width: 460, height: 110 });
       for (const style of document.querySelectorAll('style,link[rel=stylesheet]')) w.document.head.append(style.cloneNode(true));
       w.document.documentElement.className = document.documentElement.className;
       w.document.body.className = 'floating theatre studio';

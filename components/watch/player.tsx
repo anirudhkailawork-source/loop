@@ -7,7 +7,8 @@ import { Face } from './face';
 import { Icon } from './icon';
 import { Question } from './question';
 import { Timeline } from './timeline';
-import type { Ask, Comment, W } from './use-watch';
+import type { Ask, Comment } from '@/lib/types';
+import type { W } from './use-watch';
 
 const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
 const BUBBLE_MS = 4500;
@@ -91,8 +92,8 @@ export function Player({ w, canAnswer, registered = true, cover = true, overlay 
       frame = requestAnimationFrame(tick);
       const x = video.current;
       if (!x) return;
-      const t = x.currentTime * 1000,
-        from = last.current;
+      const t = x.currentTime * 1000;
+      const from = last.current;
       if (x.paused && Math.abs(t - from) < 1) return;
       last.current = t;
       setNow(t);
@@ -127,7 +128,7 @@ export function Player({ w, canAnswer, registered = true, cover = true, overlay 
 
   const roots = data.comments.filter(c => !c.parent_id);
   const speaking = opened ?? [...roots].reverse().find(c => playing && now >= c.at_ms && now < c.at_ms + BUBBLE_MS) ?? null;
-  const line = captions ? v.transcript.find((l: any) => now >= l.at && now <= l.end + 300) : null;
+  const line = captions ? v.transcript.find(l => now >= l.at && now <= l.end + 300) : null;
   const waiting = canAnswer && !v.closed_at ? data.asks.filter(a => !answered.has(a.id)).length : 0;
   const showCover = !started && !gone && !failed && !overlay;
 
@@ -293,8 +294,8 @@ function LoopClosed({ onEnd }: { onEnd: () => void }) {
   const end = useRef(onEnd);
   end.current = onEnd;
   useEffect(() => {
-    const a = setTimeout(() => setShut(true), 60),
-      b = setTimeout(() => end.current(), 1700);
+    const a = setTimeout(() => setShut(true), 60);
+    const b = setTimeout(() => end.current(), 1700);
     return () => {
       clearTimeout(a);
       clearTimeout(b);
@@ -319,7 +320,9 @@ function useRetry(src: string, tries: number, video: W['video'], again: () => vo
       else giveUp();
     }, RETRY_AFTER[round]);
     return () => clearTimeout(timer);
-  }, [src]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Only a new address starts a new wait. The callbacks change on every frame and must not reset the timer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [src]);
 }
 
 /** Tells the sender which parts were really watched. */

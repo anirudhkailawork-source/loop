@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { call, clock } from '@/lib/call';
 import { useAct } from '../bits';
-import type { Ask, W } from './use-watch';
+import type { Ask } from '@/lib/types';
+import type { W } from './use-watch';
 
 /** The video has stopped: one question, large, over the paused picture. A choice sends itself. Answers open once this visit is registered (`ready`), a moment after the page. */
 export function Question({ ask, w, ready, onDone }: { ask: Ask; w: W; ready: boolean; onDone: (how: 'later' | 'done') => void }) {

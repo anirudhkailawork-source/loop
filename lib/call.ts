@@ -7,7 +7,7 @@ export class ApiError extends Error {
   }
 }
 /** All API calls go through here, so every error reaches the person as a readable sentence. */
-export async function call<T = any>(path: string, method = 'GET', body?: unknown): Promise<T> {
+export async function call<T = unknown>(path: string, method = 'GET', body?: unknown): Promise<T> {
   let r: Response;
   try {
     r = await fetch(`/api/${path}`, {
@@ -43,9 +43,9 @@ export async function finishUpload(up: { asset: string; key: string }, body: unk
     }
 }
 export const clock = (ms: number) => {
-  const s = Math.max(0, Math.floor(ms / 1000)),
-    h = Math.floor(s / 3600),
-    m = Math.floor(s / 60) % 60;
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor(s / 60) % 60;
   return `${h ? `${h}:${String(m).padStart(2, '0')}` : m}:${String(s % 60).padStart(2, '0')}`;
 };
 export const ago = (d: string | Date) => {

@@ -1,7 +1,7 @@
-// Draws the example recording on the home page in the colours of the set. Usage: node scripts/make-demo.mjs [folder] [main second card ink]
+// Draws the example recording on the home page in the colours of the set. Usage: node scripts/make-demo.mjs [folder] [unused second card ink]
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
-const [out = 'public', main = '#6b4e9b', second = '#c4b1e6', card = '#ffffff', ink = '#1e2414'] = process.argv.slice(2);
+const [out = 'public', , second = '#c4b1e6', card = '#ffffff', ink = '#1e2414'] = process.argv.slice(2);
 const FRAMES = 140,
   FPS = 10;
 const b = await chromium.launch();

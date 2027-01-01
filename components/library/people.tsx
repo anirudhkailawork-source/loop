@@ -1,13 +1,14 @@
+import type { Member, Role, Workspace } from '@/lib/types';
 import { Copy } from '../bits';
 import { Face } from '../watch/face';
 
-const ROLES: Record<string, string> = { owner: 'Owner', admin: 'Admin', member: 'Member' };
-type Props = { d: any; admin: boolean; busy: boolean; change: (path: string, method: string, body?: object) => Promise<boolean> };
+const ROLES: Record<Role, string> = { owner: 'Owner', admin: 'Admin', member: 'Member' };
+type Props = { d: Workspace; admin: boolean; busy: boolean; change: (path: string, method: string, body?: object) => Promise<boolean> };
 
 /** Who shares this workspace, and the link that lets others in. */
 export function People({ d, admin, busy, change }: Props) {
   const base = `workspaces/${d.space.id}`;
-  const remove = (m: any) => {
+  const remove = (m: Member) => {
     const self = m.id === d.me;
     if (
       !confirm(
@@ -42,7 +43,7 @@ export function People({ d, admin, busy, change }: Props) {
           ))}
       </div>
       <div className="people">
-        {d.members.map((m: any) => (
+        {d.members.map((m: Member) => (
           <article key={m.id}>
             <Face name={m.name} size={48} />
             <p>

@@ -1,8 +1,8 @@
 import { clock } from '@/lib/call';
-import type { Data } from '../watch/use-watch';
+import type { Watched } from '@/lib/types';
 
 /** The whole loop as plain text, for a ticket or a document. */
-export function asText({ video: v, asks, answers, chapters, comments }: Data) {
+export function asText({ video: v, asks, answers, chapters, comments }: Watched) {
   const list = (title: string, lines: string[]) => (lines.length ? `## ${title}\n${lines.join('\n')}` : '');
   return [
     `# ${v.title}`,
@@ -25,7 +25,7 @@ export function asText({ video: v, asks, answers, chapters, comments }: Data) {
     ),
     list(
       'Transcript',
-      v.transcript.map((l: any) => `[${clock(l.at)}] ${l.text}`),
+      v.transcript.map(l => `[${clock(l.at)}] ${l.text}`),
     ),
   ]
     .filter(Boolean)

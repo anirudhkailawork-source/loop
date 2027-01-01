@@ -865,8 +865,11 @@ textarea.about::placeholder {
 .vote {
   position: relative;
   display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
   justify-content: space-between;
-  padding: 11px 16px;
+  padding: 9px 16px;
   border-radius: 14px;
   overflow: hidden;
   background: var(--paper);
@@ -897,6 +900,25 @@ textarea.about::placeholder {
   border-radius: 18px;
   box-shadow: var(--lift);
   field-sizing: content;
+  resize: none;
+}
+.link-tools {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.link-tools .btn {
+  padding: 0 11px;
+}
+.voters {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.voters > * + * {
+  margin-left: -7px;
+}
+.voters small {
+  margin-left: 5px;
 }
 .answer-card .btn {
   box-shadow: none;

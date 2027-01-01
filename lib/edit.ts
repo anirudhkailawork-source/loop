@@ -1,8 +1,9 @@
 import { ALL_FORMATS, AudioSample, Conversion, Input, Output, StreamTarget, UrlSource, WebMOutputFormat } from 'mediabunny';
 import { sendPoster, Uploader, type Upload } from './uploader';
 import { call, finishUpload } from './call';
-export type Cover = { x: number; y: number; w: number; h: number; start: number; end: number };
-export type Edits = { trim?: { start: number; end: number }; covers?: Cover[]; mutes?: { start: number; end: number }[] };
+import type { Span } from './types';
+export type Cover = Span & { x: number; y: number; w: number; h: number };
+export type Edits = { trim?: Span; covers?: Cover[]; mutes?: Span[] };
 /**
  * Makes a new video with the changes really applied, uploads it, and only then replaces the old one.
  * The server deletes the old pieces, so nobody can get back what was cut, covered or silenced.
@@ -13,18 +14,18 @@ export async function rebuild(video: string, e: Edits, progress: (p: number) => 
   try {
     const track = await input.getPrimaryVideoTrack();
     if (!track) throw new Error('This recording has no picture to work with.');
-    const full = await input.computeDuration(),
-      start = (e.trim?.start ?? 0) / 1000,
-      end = Math.min(full, (e.trim?.end ?? full * 1000) / 1000);
+    const full = await input.computeDuration();
+    const start = (e.trim?.start ?? 0) / 1000;
+    const end = Math.min(full, (e.trim?.end ?? full * 1000) / 1000);
     if (end - start < 0.3) throw new Error('Keep at least a moment of the video.');
-    const uploader = new Uploader(up, undefined, 1e9),
-      out = new Output({ format: new WebMOutputFormat(), target: new StreamTarget(uploader.writable) });
-    const c = document.createElement('canvas'),
-      ctx = c.getContext('2d', { alpha: false })!;
-    let poster: Blob | null = null,
-      grab: Promise<void> | null = null;
-    const covers = (e.covers || []).map(k => ({ ...k, start: k.start / 1000 - start, end: k.end / 1000 - start })),
-      mutes = (e.mutes || []).map(m => ({ start: m.start / 1000 - start, end: m.end / 1000 - start }));
+    const uploader = new Uploader(up, undefined, 1e9);
+    const out = new Output({ format: new WebMOutputFormat(), target: new StreamTarget(uploader.writable) });
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d', { alpha: false })!;
+    let poster: Blob | null = null;
+    let grab: Promise<void> | null = null;
+    const covers = (e.covers || []).map(k => ({ ...k, start: k.start / 1000 - start, end: k.end / 1000 - start }));
+    const mutes = (e.mutes || []).map(m => ({ start: m.start / 1000 - start, end: m.end / 1000 - start }));
     const work = await Conversion.init({
       input,
       output: out,
@@ -40,8 +41,8 @@ export async function rebuild(video: string, e: Edits, progress: (p: number) => 
           c.height = s.displayHeight;
           s.draw(ctx, 0, 0);
           ctx.fillStyle = '#14161B';
-          const a = s.timestamp,
-            b = a + (s.duration || 0.05);
+          const a = s.timestamp;
+          const b = a + (s.duration || 0.05);
           for (const k of covers)
             if (a < k.end && b > k.start)
               ctx.fillRect(Math.floor(k.x * c.width), Math.floor(k.y * c.height), Math.ceil(k.w * c.width), Math.ceil(k.h * c.height));
@@ -64,8 +65,8 @@ export async function rebuild(video: string, e: Edits, progress: (p: number) => 
         bitrate: 96_000,
         forceTranscode: true,
         process: s => {
-          const a = s.timestamp,
-            b = a + s.duration;
+          const a = s.timestamp;
+          const b = a + s.duration;
           if (!mutes.some(m => a < m.end && b > m.start)) return s;
           return new AudioSample({
             data: new Float32Array(s.numberOfFrames * s.numberOfChannels),
@@ -81,8 +82,8 @@ export async function rebuild(video: string, e: Edits, progress: (p: number) => 
     work.onProgress = p => progress(p * 0.95);
     await work.execute();
     await grab;
-    const size = await uploader.finish(),
-      has = await sendPoster(up, poster);
+    const size = await uploader.finish();
+    const has = await sendPoster(up, poster);
     await finishUpload(up, {
       size,
       duration_ms: Math.round((end - start) * 1000),

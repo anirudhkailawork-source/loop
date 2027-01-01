@@ -6,22 +6,26 @@ import { Gate } from './forms';
 import { Outcome } from './watch/outcome';
 import { Player } from './watch/player';
 import { Talk } from './watch/talk';
-import { useWatch, type Data } from './watch/use-watch';
+import type { Watched } from '@/lib/types';
+import { useWatch } from './watch/use-watch';
+/** Either the key to the video, or what the visitor still has to give. */
+type Opened = { video: string; key: string } | { need: 'password' | 'name' | 'wait'; ask_name?: boolean };
+
 export function Shared({ token, embed }: { token: string; embed: boolean }) {
-  const [s, set] = useState<{ k: string; data: Data } | null>(null),
-    [need, setNeed] = useState(''),
-    [askName, setAskName] = useState(false),
-    [error, setError] = useState(''),
-    { busy, act, error: formError } = useAct();
+  const [s, set] = useState<{ k: string; data: Watched } | null>(null);
+  const [need, setNeed] = useState('');
+  const [askName, setAskName] = useState(false);
+  const [error, setError] = useState('');
+  const { busy, act, error: formError } = useAct();
   const open = useCallback(
     async (b: object) => {
-      const r = await call(`s/${token}/open`, 'POST', b);
-      if (r.need) {
+      const r = await call<Opened>(`s/${token}/open`, 'POST', b);
+      if ('need' in r) {
         setNeed(r.need);
         setAskName(!!r.ask_name);
         return;
       }
-      const data = await call<Data>(`watch/${r.video}?k=${r.key}`);
+      const data = await call<Watched>(`watch/${r.video}?k=${r.key}`);
       set({ k: r.key, data });
       if (!embed) document.title = `${data.video.title} | Loop`;
     },
@@ -142,7 +146,7 @@ export function Shared({ token, embed }: { token: string; embed: boolean }) {
   );
 }
 
-function Embedded({ k, data }: { k: string; data: Data }) {
+function Embedded({ k, data }: { k: string; data: Watched }) {
   return (
     <div className="theatre embed">
       <Player w={useWatch(data, k)} canAnswer />
@@ -150,7 +154,7 @@ function Embedded({ k, data }: { k: string; data: Data }) {
   );
 }
 
-function Watching({ k, data }: { k: string; data: Data }) {
+function Watching({ k, data }: { k: string; data: Watched }) {
   const w = useWatch(data, k);
   const v = w.data.video;
   return (

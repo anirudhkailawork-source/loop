@@ -1,7 +1,8 @@
 'use client';
 import { clock } from '@/lib/call';
 import { Face } from './face';
-import type { Ask, Comment, W } from './use-watch';
+import type { Ask, Comment } from '@/lib/types';
+import type { W } from './use-watch';
 
 type Props = {
   w: W;

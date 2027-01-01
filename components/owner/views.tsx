@@ -1,13 +1,14 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ago, call, clock } from '@/lib/call';
+import type { Insights } from '@/lib/types';
 
 /** Who watched, and where they stopped. */
 export function Views({ id, length }: { id: string; length: number }) {
-  const [d, setData] = useState<any>(null);
+  const [d, setData] = useState<Insights | null>(null);
   useEffect(() => {
     const load = () =>
-      call(`videos/${id}/insights`)
+      call<Insights>(`videos/${id}/insights`)
         .then(setData)
         .catch(() => {});
     void load();
@@ -23,7 +24,7 @@ export function Views({ id, length }: { id: string; length: number }) {
         {d.views.length ? (
           <>
             <div className="curve" role="img" aria-label="Viewers at each moment of the video">
-              {d.curve.map((n: number, i: number) => (
+              {d.curve.map((n, i) => (
                 <i key={i} style={{ height: `${(n / peak) * 100}%` }} title={`${clock((i / 100) * length)}: ${n}`} />
               ))}
             </div>
@@ -36,7 +37,7 @@ export function Views({ id, length }: { id: string; length: number }) {
           <p className="dim">No views yet.</p>
         )}
       </div>
-      {d.views.map((x: any) => (
+      {d.views.map(x => (
         <div className="row between small" key={x.id}>
           <div>
             <b>{x.viewer || 'Someone'}</b>

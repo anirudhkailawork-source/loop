@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { backup } from '@/lib/backup';
 import { call, finishUpload } from '@/lib/call';
-import type { Ask, Box, Listener, Recorder } from '@/lib/recorder';
+import type { Box, Listener, Recorder } from '@/lib/recorder';
+import type { Question } from '@/lib/types';
 import type { Upload } from '@/lib/uploader';
 import { USES } from '@/lib/uses';
 
@@ -11,14 +12,18 @@ export type Request = { token: string; title: string; message: string; from: str
 export type StudioProps = { workspace?: string; use?: string; again?: { id: string; title: string } | null; request?: Request };
 export type Choices = { screen: boolean; camera: boolean; mic: boolean; sound: boolean; hd: boolean; transcript: boolean };
 
+/** Where a recording goes. Only your own new videos come with a link. */
+type NewUpload = Upload & { video: string; link?: string };
+
 /** How far back a cover reaches: what was visible just before you noticed is erased too. */
 const REACH_BACK = 5000;
 
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
-const readable = (e: any): string => {
-  if (e?.name === 'NotAllowedError') return 'Your browser did not get permission. Start again and allow it when asked.';
-  if (e?.name === 'NotFoundError') return 'No camera or microphone was found. Turn off the one you do not have.';
-  return e?.message || 'Something went wrong.';
+const readable = (e: unknown): string => {
+  if (!(e instanceof Error)) return 'Something went wrong.';
+  if (e.name === 'NotAllowedError') return 'Your browser did not get permission. Start again and allow it when asked.';
+  if (e.name === 'NotFoundError') return 'No camera or microphone was found. Turn off the one you do not have.';
+  return e.message || 'Something went wrong.';
 };
 const nameless = () =>
   `Recording, ${new Date().toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`;
@@ -33,6 +38,7 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
   const [guest, setGuest] = useState('');
   const [error, setError] = useState('');
   const [count, setCount] = useState(3);
+  const [opening, setOpening] = useState(false);
   const [saving, setSaving] = useState('');
   const [link, setLink] = useState('');
   const [net, setNet] = useState({ pendingBytes: 0, offline: false, error: undefined as string | undefined });
@@ -84,10 +90,10 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
     void backup.meta({ asset: u.asset, key: u.key, video: u.video, title: u.title, at: Date.now(), extra: notes() });
   };
 
-  const newUpload = async (name: string): Promise<any> => {
+  const newUpload = async (name: string): Promise<NewUpload> => {
     if (again) return { ...(await call<Upload>(`videos/${again.id}/edit`, 'POST', {})), video: again.id };
-    if (request) return call(`r/${request.token}/videos`, 'POST', { name: guest.trim() });
-    return call('videos', 'POST', { workspace, title: name });
+    if (request) return call<NewUpload>(`r/${request.token}/videos`, 'POST', { name: guest.trim() });
+    return call<NewUpload>('videos', 'POST', { workspace, title: name });
   };
 
   const record = async () => {
@@ -125,7 +131,9 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
 
   /** Asks the browser for the picture and sound. A shared screen starts counting down by itself, a camera first shows you to yourself. */
   const open = async () => {
+    if (opening) return;
     setError('');
+    setOpening(true);
     try {
       const { Recorder } = await import('@/lib/recorder');
       rec.current?.dispose();
@@ -147,6 +155,8 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
       else go('ready');
     } catch (e) {
       setError(readable(e));
+    } finally {
+      setOpening(false);
     }
   };
 
@@ -157,8 +167,8 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
   };
 
   const stop = async () => {
-    const r = rec.current,
-      u = upload.current;
+    const r = rec.current;
+    const u = upload.current;
     if (!r || !u || now.current !== 'live') return;
     go('saving');
     setSaving('Sending the last pieces');
@@ -213,7 +223,7 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
         changed();
       }
     },
-    ask: (a: Ask) => {
+    ask: (a: Question) => {
       rec.current?.asks.push(a);
       remember();
       changed();
@@ -231,6 +241,7 @@ export function useStudio({ workspace, again, request, use }: StudioProps) {
     setGuest,
     error,
     count,
+    opening,
     saving,
     link,
     net,

@@ -57,9 +57,9 @@ export function Setup({ s, request }: { s: Studio; request?: Request }) {
               onChange={e => s.setGuest(e.target.value)}
             />
           )}
-          <button className="btn large" disabled={nothing}>
+          <button className="btn large" disabled={nothing || s.opening}>
             <i className="dot" />
-            {c.screen ? 'Start recording' : 'Turn on camera'}
+            {s.opening ? (c.screen ? 'Pick what to show' : 'Allow your camera') : c.screen ? 'Start recording' : 'Turn on camera'}
           </button>
         </div>
       </div>

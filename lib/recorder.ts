@@ -9,12 +9,11 @@ import {
 } from 'mediabunny';
 import { sendPoster, Uploader, type Upload } from './uploader';
 import type { Cover } from './edit';
+import type { Line, Question } from './types';
 
 export type Box = { id: number; x: number; y: number; w: number; h: number }; // 0..1 of the picture
-export type Ask = { at_ms: number; kind: 'approve' | 'choice' | 'text'; prompt: string; options: string[] };
-export type Line = { at: number; end: number; text: string };
 export type Setup = { screen: boolean; camera: string | null; mic: string | null; sound: boolean; height: 720 | 1080 };
-export const INK = '#14161B';
+const INK = '#14161B';
 
 /** Always holds the newest picture of a track. Reads frames directly where possible, because hidden tabs slow down video elements. */
 class Frames {
@@ -22,7 +21,7 @@ class Frames {
   private video: HTMLVideoElement | null = null;
   private stopped = false;
   constructor(readonly track: MediaStreamTrack) {
-    const P = (window as any).MediaStreamTrackProcessor;
+    const P = window.MediaStreamTrackProcessor;
     if (P) {
       const rd = new P({ track, maxBufferSize: 2 }).readable.getReader();
       void (async () => {
@@ -88,10 +87,12 @@ export class Recorder {
   showCamera = true;
   micOn = true;
   readonly rewind: Cover[] = [];
-  readonly asks: Ask[] = [];
+  readonly asks: Question[] = [];
   readonly chapters: { at_ms: number; title: string }[] = [];
   /** Stretches with nobody speaking, so viewers can skip them. */
   readonly quiet: { at: number; end: number }[] = [];
+  /** What you asked for but this computer did not give. The recording goes on without it. */
+  missing: 'microphone' | 'camera' | 'camera and microphone' | '' = '';
   private hush = -1;
   private beat = 0;
   onChange: () => void = () => {};
@@ -111,8 +112,8 @@ export class Recorder {
   }
   private async connect() {
     const s = this.setup;
-    let shown: MediaStream | null = null,
-      own: MediaStream | null = null;
+    let shown: MediaStream | null = null;
+    let own: MediaStream | null = null;
     if (s.screen) {
       shown = await navigator.mediaDevices.getDisplayMedia({
         video: { frameRate: 24, height: { max: 2160 } },
@@ -126,13 +127,9 @@ export class Recorder {
       shown.getVideoTracks()[0].addEventListener('ended', () => this.onEnded());
     }
     if (s.camera !== null || s.mic !== null) {
-      own = await navigator.mediaDevices.getUserMedia({
-        video:
-          s.camera === null ? false : { deviceId: s.camera || undefined, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: 24 },
-        audio: s.mic === null ? false : { deviceId: s.mic || undefined, echoCancellation: true, noiseSuppression: true },
-      });
-      this.streams.push(own);
-      if (own.getVideoTracks()[0]) this.cam = new Frames(own.getVideoTracks()[0]);
+      own = await this.cameraAndMic();
+      if (own) this.streams.push(own);
+      if (own?.getVideoTracks()[0]) this.cam = new Frames(own.getVideoTracks()[0]);
     }
     if (!this.screen && !this.cam) throw new Error('Choose your screen, your camera, or both.');
     const voices = [shown?.getAudioTracks()[0], own?.getAudioTracks()[0]];
@@ -167,6 +164,26 @@ export class Recorder {
     this.ticker = w;
     this.draw();
   }
+  /** With a screen already chosen, a missing camera or microphone is no reason to start over. */
+  private async cameraAndMic(): Promise<MediaStream | null> {
+    const { camera, mic } = this.setup;
+    const video = camera !== null && { deviceId: camera || undefined, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: 24 };
+    const audio = mic !== null && { deviceId: mic || undefined, echoCancellation: true, noiseSuppression: true };
+    const get = (c: MediaStreamConstraints) => navigator.mediaDevices.getUserMedia(c);
+    try {
+      return await get({ video, audio });
+    } catch (e) {
+      if (!this.screen) throw e;
+      if (video && audio && (e as Error).name === 'NotFoundError') {
+        const sound = await get({ audio }).catch(() => null);
+        const picture = sound ? null : await get({ video }).catch(() => null);
+        this.missing = sound ? 'camera' : picture ? 'microphone' : 'camera and microphone';
+        return sound ?? picture;
+      }
+      this.missing = video && audio ? 'camera and microphone' : video ? 'camera' : 'microphone';
+      return null;
+    }
+  }
   get level() {
     if (!this.meter || !this.micOn) return 0;
     const b = new Uint8Array(this.meter.fftSize);
@@ -190,9 +207,9 @@ export class Recorder {
     if (this.coverAll) return;
     const main = (this.screen ?? this.cam)!.image;
     if (main) {
-      const k = Math.min(c.width / main.w, c.height / main.h),
-        w = main.w * k,
-        h = main.h * k;
+      const k = Math.min(c.width / main.w, c.height / main.h);
+      const w = main.w * k;
+      const h = main.h * k;
       ctx.drawImage(main.src, (c.width - w) / 2, (c.height - h) / 2, w, h);
     }
     // Solid, never blurred: blurred text can sometimes be worked out again, a solid box cannot.
@@ -202,10 +219,10 @@ export class Recorder {
     }
     const cam = this.screen && this.showCamera ? this.cam?.image : null;
     if (cam) {
-      const r = this.bubble.r * c.height,
-        x = Math.min(c.width - r, Math.max(r, this.bubble.x * c.width)),
-        y = Math.min(c.height - r, Math.max(r, this.bubble.y * c.height)),
-        side = Math.min(cam.w, cam.h);
+      const r = this.bubble.r * c.height;
+      const x = Math.min(c.width - r, Math.max(r, this.bubble.x * c.width));
+      const y = Math.min(c.height - r, Math.max(r, this.bubble.y * c.height));
+      const side = Math.min(cam.w, cam.h);
       ctx.save();
       ctx.beginPath();
       ctx.arc(x, y, r, 0, 7);
@@ -263,8 +280,8 @@ export class Recorder {
   }
 
   async start(up: Upload) {
-    const { width, height } = this.canvas,
-      bitrate = height > 800 ? 2_600_000 : 1_700_000;
+    const { width, height } = this.canvas;
+    const bitrate = height > 800 ? 2_600_000 : 1_700_000;
     const codec = await getFirstEncodableVideoCodec(['vp9', 'vp8'], { width, height, bitrate });
     if (!codec) throw new Error('This browser cannot record video. Please use a current Chrome, Edge or Firefox.');
     this.up = up;
@@ -348,8 +365,8 @@ export class Recorder {
     const { width, height } = this.canvas;
     await this.out.finalize();
     this.release();
-    const size = await this.uploader.finish(),
-      poster = await sendPoster(this.up, this.poster);
+    const size = await this.uploader.finish();
+    const poster = await sendPoster(this.up, this.poster);
     return { size, duration_ms: duration, width, height, poster, quiet: this.quiet.slice(0, 1000) };
   }
   private release() {
@@ -372,11 +389,11 @@ export class Recorder {
 /** Optional live transcript. The browser's own speech service does the listening, so this is off unless the person turns it on. */
 export class Listener {
   lines: Line[] = [];
-  private rec: any = null;
+  private rec: SpeechService | null = null;
   private on = false;
   private begun = 0;
   static get available() {
-    return typeof window !== 'undefined' && !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+    return typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   }
   constructor(
     private now: () => number,
@@ -384,7 +401,7 @@ export class Listener {
     private changed: () => void,
   ) {}
   start() {
-    const S = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const S = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!S) return;
     this.on = true;
     const r = new S();
@@ -392,7 +409,7 @@ export class Listener {
     r.interimResults = true;
     r.lang = navigator.language || 'en-US';
     let open = false;
-    r.onresult = (e: any) => {
+    r.onresult = e => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const x = e.results[i];
         if (!open) {
@@ -418,7 +435,7 @@ export class Listener {
           }
         }, 250);
     };
-    r.onerror = (e: any) => {
+    r.onerror = e => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') this.on = false;
     };
     this.rec = r;

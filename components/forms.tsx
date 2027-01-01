@@ -1,5 +1,4 @@
 'use client';
-import { useState } from 'react';
 import Link from 'next/link';
 import { call } from '@/lib/call';
 import { Logo, useAct } from './bits';
@@ -17,9 +16,9 @@ export function Gate({ line, children }: { line: React.ReactNode; children: Reac
   );
 }
 export function Account({ mode, next }: { mode: 'login' | 'signup'; next: string }) {
-  const { busy, error, act } = useAct(),
-    up = mode === 'signup',
-    q = next === '/home' ? '' : `?next=${encodeURIComponent(next)}`;
+  const { busy, error, act } = useAct();
+  const up = mode === 'signup';
+  const q = next === '/home' ? '' : `?next=${encodeURIComponent(next)}`;
   return (
     <form
       onSubmit={e => {
@@ -79,7 +78,7 @@ export function Join({ token, name }: { token: string; name: string }) {
         disabled={busy}
         onClick={() =>
           act(async () => {
-            const r = await call(`join/${token}`, 'POST', {});
+            const r = await call<{ id: string }>(`join/${token}`, 'POST', {});
             location.href = `/w/${r.id}`;
           })
         }

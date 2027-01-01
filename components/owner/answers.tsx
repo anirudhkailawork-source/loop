@@ -4,7 +4,8 @@ import { call, clock } from '@/lib/call';
 import { AskForm } from '../askform';
 import { Ring, useAct } from '../bits';
 import { Face } from '../watch/face';
-import type { Answer, Ask, W } from '../watch/use-watch';
+import type { Answer, Ask } from '@/lib/types';
+import type { W } from '../watch/use-watch';
 
 /** What came back: each question with its votes, and the decision that closes the loop. */
 export function Answers({ w, now }: { w: W; now: () => number }) {
@@ -12,7 +13,7 @@ export function Answers({ w, now }: { w: W; now: () => number }) {
   const [askAt, setAskAt] = useState<number | null>(null);
   const [decision, setDecision] = useState('');
   const { busy, error, act } = useAct();
-  const people = new Set(answers.map(a => a.author)).size;
+  const people = new Set(answers.map(a => a.person)).size;
 
   const change = (path: string, method: string, body?: object) =>
     act(async () => {
@@ -122,11 +123,20 @@ function Result({ ask, answers, w, onDelete }: { ask: Ask; answers: Answer[]; w:
       </div>
       <h3>{ask.prompt}</h3>
       {options.map(o => {
-        const count = answers.filter(a => a.choice === o).length;
+        const voters = answers.filter(a => a.choice === o);
+        const count = voters.length;
         return (
           <div className="vote" key={o}>
             <i style={{ width: `${answers.length ? (count / answers.length) * 100 : 0}%` }} />
             <span>{o}</span>
+            {count > 0 && (
+              <span className="voters" title={voters.map(a => a.author).join(', ')}>
+                {voters.slice(0, 4).map(a => (
+                  <Face key={a.person} name={a.author} size={26} />
+                ))}
+                {count > 4 && <small>+{count - 4}</small>}
+              </span>
+            )}
             <b className="num">{count}</b>
           </div>
         );

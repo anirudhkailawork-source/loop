@@ -1,26 +1,25 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { call } from '@/lib/call';
+import type { Insights, ShareLink } from '@/lib/types';
 import { Copy, Dialog, useAct } from '../bits';
+import { LinkForm } from './link-form';
 import type { W } from '../watch/use-watch';
 
-const localISO = (d: string) => {
-  const x = new Date(d);
-  return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-};
+/** Every link to this video, how often it was opened, and its rules. */
 export function Links({ w }: { w: W }) {
-  const v = w.data.video,
-    [d, set] = useState<any>(null),
-    [edit, setEdit] = useState<any>(null),
-    { busy, error, act } = useAct(),
-    load = () => call(`videos/${v.id}/insights`).then(set);
+  const v = w.data.video;
+  const [d, set] = useState<Insights | null>(null);
+  const [edit, setEdit] = useState<ShareLink | 'new' | null>(null);
+  const { busy, error, setError, act } = useAct();
+  const load = useCallback(() => call<Insights>(`videos/${v.id}/insights`).then(set), [v.id]);
   useEffect(() => {
-    void act(load);
+    load().catch(e => setError(e.message));
     const t = setInterval(() => void load().catch(() => {}), 10000);
     return () => clearInterval(t);
-  }, [v.id]);
+  }, [load, setError]);
   if (!d) return <p className="dim">{error || 'Loading…'}</p>;
-  const url = (l: any) => `${location.origin}/s/${l.token}`;
+  const url = (l: ShareLink) => `${location.origin}/s/${l.token}`;
   return (
     <div className="stack">
       <label className="c card">
@@ -36,7 +35,7 @@ export function Links({ w }: { w: W }) {
         />
         <span>Everyone in my workspace can watch</span>
       </label>
-      {d.links.map((l: any) => {
+      {d.links.map(l => {
         const off = l.revoked_at || (l.expires_at && new Date(l.expires_at) < new Date());
         return (
           <div className="card stack tight" key={l.id} style={off ? { opacity: 0.65 } : undefined}>
@@ -64,7 +63,7 @@ export function Links({ w }: { w: W }) {
                 .filter(Boolean)
                 .join(', ')}
             </p>
-            <div className="row">
+            <div className="row link-tools">
               {!off && (
                 <>
                   <Copy text={url(l)} className="btn sm ink">
@@ -96,7 +95,7 @@ export function Links({ w }: { w: W }) {
           </div>
         );
       })}
-      <button className="btn" onClick={() => setEdit({ label: '', allow_comments: true })}>
+      <button className="btn" onClick={() => setEdit('new')}>
         New link for someone
       </button>
       {error && (
@@ -104,77 +103,16 @@ export function Links({ w }: { w: W }) {
           {error}
         </p>
       )}
-      <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? 'Link rules' : 'New link'}>
+      <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit === 'new' ? 'New link' : 'Link rules'}>
         {edit && (
-          <form
-            className="stack"
-            onSubmit={e => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget),
-                pw = f.get('password') as string,
-                ex = f.get('expires') as string,
-                mx = f.get('max') as string,
-                on = (k: string) => f.get(k) === 'on';
-              void act(async () => {
-                const b: any = {
-                  label: f.get('label'),
-                  expires_at: ex ? new Date(ex).toISOString() : null,
-                  max_views: mx ? Number(mx) : null,
-                  ask_name: on('ask_name'),
-                  allow_comments: on('allow_comments'),
-                  allow_download: on('allow_download'),
-                };
-                if (pw) b.password = pw;
-                else if (on('unlock')) b.password = null;
-                await call(edit.id ? `links/${edit.id}` : `videos/${v.id}/links`, edit.id ? 'PATCH' : 'POST', b);
-                setEdit(null);
-                await load();
-              });
+          <LinkForm
+            link={edit}
+            video={v.id}
+            onSaved={async () => {
+              setEdit(null);
+              await load();
             }}
-          >
-            <label className="f">
-              Who is it for?
-              <input name="label" required maxLength={60} defaultValue={edit.label} placeholder="Acme, design review" autoFocus />
-            </label>
-            <label className="f">
-              {edit.locked ? 'New password (leave empty to keep the old one)' : 'Password (optional)'}
-              <input name="password" type="password" minLength={6} maxLength={100} autoComplete="new-password" />
-            </label>
-            {edit.locked && (
-              <label className="c">
-                <input type="checkbox" name="unlock" />
-                Remove the password
-              </label>
-            )}
-            <label className="f">
-              Stops working on (optional)
-              <input name="expires" type="datetime-local" defaultValue={edit.expires_at ? localISO(edit.expires_at) : ''} />
-            </label>
-            <label className="f">
-              Most views allowed (optional)
-              <input name="max" type="number" min={1} max={100000} defaultValue={edit.max_views ?? ''} />
-            </label>
-            <label className="c">
-              <input type="checkbox" name="ask_name" defaultChecked={edit.ask_name} />
-              Ask for a name before watching
-            </label>
-            <label className="c">
-              <input type="checkbox" name="allow_comments" defaultChecked={edit.allow_comments} />
-              Allow comments
-            </label>
-            <label className="c">
-              <input type="checkbox" name="allow_download" defaultChecked={edit.allow_download} />
-              Allow download
-            </label>
-            {error && (
-              <p className="err" role="alert">
-                {error}
-              </p>
-            )}
-            <button className="btn rec" disabled={busy}>
-              Save
-            </button>
-          </form>
+          />
         )}
       </Dialog>
     </div>

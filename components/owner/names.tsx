@@ -5,15 +5,15 @@ import type { W } from '../watch/use-watch';
 
 /** Title and description, saved when you leave the field. */
 export function Names({ w }: { w: W }) {
-  const v = w.data.video,
-    { error, act } = useAct(),
-    save = (k: string, x: string) => {
-      if (x.trim() !== v[k] && (x.trim() || k === 'description'))
-        void act(async () => {
-          await call(`videos/${v.id}`, 'PATCH', { [k]: x });
-          await w.refresh();
-        });
-    };
+  const v = w.data.video;
+  const { error, act } = useAct();
+  const save = (k: 'title' | 'description', x: string) => {
+    if (x.trim() !== v[k] && (x.trim() || k === 'description'))
+      void act(async () => {
+        await call(`videos/${v.id}`, 'PATCH', { [k]: x });
+        await w.refresh();
+      });
+  };
   return (
     <div className="stack tight">
       <input className="title" aria-label="Title" defaultValue={v.title} maxLength={160} onBlur={e => save('title', e.target.value)} />

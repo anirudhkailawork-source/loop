@@ -1,7 +1,24 @@
+import type { VideoRequest } from '@/lib/types';
 import { Copy } from '../bits';
 
 /** Videos you asked other people to record. */
-export function Requests({ list, onAsk, onClose }: { list: any[]; onAsk: () => void; onClose: (id: string) => void }) {
+export function Requests({ list, onAsk, onClose }: { list: VideoRequest[]; onAsk: () => void; onClose: (id: string) => void }) {
+  if (!list.length)
+    return (
+      <section className="first-time world">
+        <h1 className="big">
+          Let them
+          <br />
+          show <em>you.</em>
+        </h1>
+        <p>Send a link and anyone can record for you, without an account. Their video lands in your library.</p>
+        <div className="row">
+          <button className="btn large" onClick={onAsk}>
+            Ask for a video
+          </button>
+        </div>
+      </section>
+    );
   return (
     <section className="panel">
       <div className="row between">
@@ -10,9 +27,6 @@ export function Requests({ list, onAsk, onClose }: { list: any[]; onAsk: () => v
           Ask for a video
         </button>
       </div>
-      {list.length === 0 && (
-        <p className="dim">Send a link and anyone can record for you, without an account. Their video lands in your library.</p>
-      )}
       <div className="asked">
         {list.map(r => (
           <article key={r.id}>

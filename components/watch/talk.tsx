@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { ago, call, clock } from '@/lib/call';
 import { useAct } from '../bits';
 import { Face } from './face';
-import type { Comment, W } from './use-watch';
+import type { Comment } from '@/lib/types';
+import type { W } from './use-watch';
 
 const jump = (w: W, ms: number) => {
   const video = w.video.current;

@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 export function Ring({ part, size = 44, closed = false }: { part: number; size?: number; closed?: boolean }) {
-  const r = size / 2 - 4,
-    c = 2 * Math.PI * r;
+  const r = size / 2 - 4;
+  const c = 2 * Math.PI * r;
   return (
     <svg className="ring" width={size} height={size} aria-hidden>
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={closed ? 'var(--ink)' : 'var(--cool)'} strokeWidth="7" />
@@ -53,8 +53,8 @@ export const Ic = ({ n }: { n: 'rec' | 'go' }) => (
   </i>
 );
 export function useAct() {
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   return {
     busy,
     error,

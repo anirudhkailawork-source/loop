@@ -33,21 +33,21 @@ export function sign(purpose: string, id: string, seconds: number) {
 export function verify(purpose: string, key: string | null): string | null {
   const [id, exp, mac] = (key || '').split('.');
   if (!id || !exp || !mac) return null;
-  const want = createHmac('sha256', secret()).update(`${purpose}|${id}.${exp}`).digest(),
-    got = Buffer.from(mac, 'base64url');
+  const want = createHmac('sha256', secret()).update(`${purpose}|${id}.${exp}`).digest();
+  const got = Buffer.from(mac, 'base64url');
   return got.length === want.length && timingSafeEqual(got, want) && Number(exp) > Date.now() / 1000 ? id : null;
 }
 export type User = { id: string; name: string; email: string };
-const COOKIE = local ? 'loop' : '__Host-loop',
-  DAYS = 30;
+const COOKIE = local ? 'loop' : '__Host-loop';
+const DAYS = 30;
 export async function startSession(userId: string) {
   const t = token(32);
   await sql`insert into loop.sessions(id,user_id,expires_at) values(${sha(t)},${userId},now()+make_interval(days=>${DAYS}))`;
   (await cookies()).set(COOKIE, t, { httpOnly: true, sameSite: 'lax', secure: !local, path: '/', maxAge: DAYS * 86400 });
 }
 export async function endSession() {
-  const c = await cookies(),
-    t = c.get(COOKIE)?.value;
+  const c = await cookies();
+  const t = c.get(COOKIE)?.value;
   if (t) await sql`delete from loop.sessions where id=${sha(t)}`;
   c.set(COOKIE, '', { httpOnly: true, sameSite: 'lax', secure: !local, path: '/', maxAge: 0 });
 }

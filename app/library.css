@@ -154,7 +154,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   border-radius: 22px;
   overflow: hidden;
   background: radial-gradient(80% 90% at 80% 0, var(--cool) 0, var(--paper) 100%);
@@ -249,6 +249,10 @@ a.video-card:hover .thumb {
   padding: clamp(22px, 4vw, 56px);
   border-radius: 32px;
   overflow: hidden;
+}
+.first-time p {
+  max-width: 44ch;
+  font-size: 18px;
 }
 .first-time h1 {
   font-size: clamp(54px, 12vw, 176px);

@@ -15,8 +15,8 @@ async function run<T>(store: string, mode: IDBTransactionMode, f: (s: IDBObjectS
   try {
     const d = await open();
     return await new Promise((ok, no) => {
-      const t = d.transaction(store, mode),
-        q = f(t.objectStore(store));
+      const t = d.transaction(store, mode);
+      const q = f(t.objectStore(store));
       t.oncomplete = () => ok(q.result);
       t.onerror = t.onabort = () => no(t.error);
     });
@@ -35,8 +35,8 @@ export const backup = {
   },
   list: async () => (await run<Unsent[]>('meta', 'readonly', s => s.getAll())) || [],
   pieces: async (a: string) => {
-    const keys = (await run<IDBValidKey[]>('pieces', 'readonly', s => s.getAllKeys(range(a)))) || [],
-      vals = (await run<Uint8Array[]>('pieces', 'readonly', s => s.getAll(range(a)))) || [];
+    const keys = (await run<IDBValidKey[]>('pieces', 'readonly', s => s.getAllKeys(range(a)))) || [];
+    const vals = (await run<Uint8Array[]>('pieces', 'readonly', s => s.getAll(range(a)))) || [];
     return keys.map((k, i) => ({ i: (k as [string, number])[1], data: vals[i] }));
   },
 };

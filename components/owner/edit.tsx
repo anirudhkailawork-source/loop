@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { call, clock } from '@/lib/call';
+import type { Cover } from '@/lib/edit';
+import type { Named, Span, Workspace } from '@/lib/types';
 import { useAct } from '../bits';
 import type { W } from '../watch/use-watch';
 
@@ -17,27 +19,27 @@ export function Edit({
   w: W;
   now: () => number;
   space: string;
-  covers: any[];
-  setCovers: (c: any[]) => void;
+  covers: Cover[];
+  setCovers: (c: Cover[]) => void;
   drawing: boolean;
   setDrawing: (b: boolean) => void;
 }) {
-  const v = w.data.video,
-    D = v.duration_ms,
-    [a, setA] = useState(0),
-    [b, setB] = useState(D),
-    [mutes, setMutes] = useState<{ start: number; end: number }[]>([]),
-    [p, setP] = useState<number | null>(null),
-    [folders, setFolders] = useState<any[]>([]),
-    { busy, error, act } = useAct();
+  const v = w.data.video;
+  const length = v.duration_ms;
+  const [from, setFrom] = useState(0);
+  const [to, setTo] = useState(length);
+  const [mutes, setMutes] = useState<Span[]>([]);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [folders, setFolders] = useState<Named[]>([]);
+  const { busy, error, act } = useAct();
   useEffect(() => {
-    void call(`workspaces/${space}`)
+    void call<Workspace>(`workspaces/${space}`)
       .then(d => setFolders(d.folders))
       .catch(() => {});
   }, [space]);
-  const trimmed = a > 0 || b < D,
-    dirty = trimmed || covers.length > 0 || mutes.length > 0;
-  const range = (x: any, set: (y: any) => void, del: () => void, name: string) => (
+  const trimmed = from > 0 || to < length;
+  const dirty = trimmed || covers.length > 0 || mutes.length > 0;
+  const range = <T extends Span>(x: T, set: (y: T) => void, del: () => void, name: string) => (
     <div className="stack tight" key={name}>
       <div className="row between small">
         <b>{name}</b>
@@ -52,7 +54,7 @@ export function Edit({
         <button className="btn sm" onClick={() => set({ ...x, end: Math.max(now(), x.start + 100) })}>
           Ends here
         </button>
-        <button className="btn sm plain" onClick={() => set({ ...x, start: 0, end: D })}>
+        <button className="btn sm plain" onClick={() => set({ ...x, start: 0, end: length })}>
           Whole video
         </button>
         <button className="btn sm plain" onClick={del}>
@@ -69,21 +71,21 @@ export function Edit({
       <div className="card stack tight">
         <h3>Trim</h3>
         <p className="small num">
-          Keep {clock(a)} to {clock(b)}
+          Keep {clock(from)} to {clock(to)}
         </p>
         <div className="row">
-          <button className="btn sm" onClick={() => setA(Math.min(now(), b - 500))}>
+          <button className="btn sm" onClick={() => setFrom(Math.min(now(), to - 500))}>
             Start here
           </button>
-          <button className="btn sm" onClick={() => setB(Math.max(now(), a + 500))}>
+          <button className="btn sm" onClick={() => setTo(Math.max(now(), from + 500))}>
             End here
           </button>
           {trimmed && (
             <button
               className="btn sm plain"
               onClick={() => {
-                setA(0);
-                setB(D);
+                setFrom(0);
+                setTo(length);
               }}
             >
               Undo
@@ -117,14 +119,14 @@ export function Edit({
         )}
         <button
           className="btn sm"
-          onClick={() => setMutes([...mutes, { start: Math.max(0, now() - 1000), end: Math.min(D, now() + 1000) }])}
+          onClick={() => setMutes([...mutes, { start: Math.max(0, now() - 1000), end: Math.min(length, now() + 1000) }])}
         >
           Silence around here
         </button>
       </div>
-      {p !== null && (
-        <div className="bar" role="progressbar" aria-valuenow={Math.round(p * 100)}>
-          <i style={{ width: `${p * 100}%` }} />
+      {progress !== null && (
+        <div className="bar" role="progressbar" aria-valuenow={Math.round(progress * 100)}>
+          <i style={{ width: `${progress * 100}%` }} />
         </div>
       )}
       {error && (
@@ -138,17 +140,17 @@ export function Edit({
         onClick={() => {
           if (!confirm('Apply these changes? The old version is deleted for good.')) return;
           w.video.current?.pause();
-          setP(0);
+          setProgress(0);
           void act(async () => {
             const { rebuild } = await import('@/lib/edit');
-            await rebuild(v.id, { ...(trimmed ? { trim: { start: a, end: b } } : {}), covers, mutes }, setP);
+            await rebuild(v.id, { ...(trimmed ? { trim: { start: from, end: to } } : {}), covers, mutes }, setProgress);
             location.reload();
           }).then(ok => {
-            if (!ok) setP(null);
+            if (!ok) setProgress(null);
           });
         }}
       >
-        {p !== null ? `Making the new version, ${Math.round(p * 100)}%` : 'Apply changes'}
+        {progress !== null ? `Making the new version, ${Math.round(progress * 100)}%` : 'Apply changes'}
       </button>
       <label className="f">
         Folder

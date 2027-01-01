@@ -1,0 +1,10 @@
+.next
+.data
+.claude-logs
+.claude
+package-lock.json
+next-env.d.ts
+README.md
+CLAUDE.md
+docs
+public

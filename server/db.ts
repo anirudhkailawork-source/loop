@@ -31,13 +31,13 @@ function live() {
     void old.end({ timeout: 5 }).catch(() => {});
   }
   g.loopUsed = now;
-  return (g.loopSql ??= connect()) as any;
+  return (g.loopSql ??= connect());
 }
 export const sql = new Proxy(function () {} as unknown as postgres.Sql, {
-  apply: (_t, _s, args) => live()(...args),
+  apply: (_t, _s, args: Parameters<postgres.Sql>) => live()(...args),
   get: (_t, k) => {
-    const c = live(),
-      v = c[k];
+    const c = live();
+    const v: unknown = Reflect.get(c, k);
     return typeof v === 'function' ? v.bind(c) : v;
   },
 });

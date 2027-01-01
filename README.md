@@ -35,7 +35,7 @@ There is one object in the product: the picture. You name a recording on it, rec
 | Database connection | One query at a time per connection | Supabase's pooler stalled when several were sent together: 6 of 10 hung in a test, then 0 of 350 after the change |
 | Data | Postgres in a private schema, private storage bucket | The browser never talks to the database or storage directly |
 
-`server/access.ts` holds the permission rules, `server/api.ts` the API, `lib/recorder.ts` and `lib/uploader.ts` the recording, `lib/edit.ts` the permanent edits.
+Start reading at `server/access.ts`, which holds every permission rule. `server/api.ts` finds the right route, and `server/routes/` has one file per subject with routes that read like requests: `'POST videos/:id/close'`. `lib/types.ts` says what the API sends, `lib/recorder.ts` and `lib/uploader.ts` do the recording, `lib/edit.ts` the permanent edits.
 
 ## Project layout
 
@@ -47,10 +47,11 @@ There is one object in the product: the picture. You name a recording on it, rec
 | `components/owner` | What the sender sees: answers, links, views, edits |
 | `components/library`, `components/landing` | The library and the home page |
 | `lib/` | Recording, upload, crash recovery and permanent edits, all in the browser |
-| `server/` | Permissions, API, sign-in, database and storage |
+| `server/` | Permissions, sign-in, database and storage |
+| `server/routes/` | The API, one file per subject |
 | `db/` | Database schema |
 | `scripts/make-*.mjs` | Draw the example video and the violet light on the home page |
-| `tests/` | Permission, account, browser, feature and stalled-video tests |
+| `tests/` | Unit, permission, account, browser, feature and stalled-video tests |
 | `scripts/` | Local setup, migration and deployment |
 
 ## Run it
@@ -63,16 +64,18 @@ cp .env.example .env.local     # locally: DATABASE_URL=postgres://postgres:postg
 
 ## Tests
 
+```
+npm run check          # types, lint, formatting and unit tests, in seconds
+```
+
 With the app running locally:
 
 ```
-npm run typecheck
-node --env-file=.env.local tests/access.mjs   # tries to break the permissions
-node tests/e2e.mjs                            # the whole journey, including a crash
-node tests/features.mjs                       # each feature on its own
-node tests/stall.mjs                          # a video request that hangs
-node tests/account.mjs                        # sign up, settings, deleting an account
+npm run test:access    # tries to break the permissions
+npm run test:browser   # the whole journey in a real browser: a crash, a lost connection, no microphone, every feature
 ```
+
+GitHub runs `check` and the permission tests on every push.
 
 ## Next
 

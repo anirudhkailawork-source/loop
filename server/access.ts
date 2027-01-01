@@ -1,5 +1,6 @@
 import 'server-only';
 import { sql } from './db';
+import type { Line } from '@/lib/types';
 import type { User } from './auth';
 export class Fail extends Error {
   constructor(
@@ -14,7 +15,6 @@ export const uuid = (s: unknown): string => {
   if (typeof s !== 'string' || !UUID.test(s)) throw new Fail(404, 'Not found');
   return s;
 };
-export type Line = { at: number; end: number; text: string };
 export type Video = {
   id: string;
   workspace_id: string;

@@ -35,12 +35,12 @@ export function Forms({
 
   const save = async (f: Record<string, FormDataEntryValue>) => {
     if (name === 'space') {
-      const r = await call('workspaces', 'POST', f);
+      const r = await call<{ id: string }>('workspaces', 'POST', f);
       location.href = `/w/${r.id}`;
       return;
     }
     if (name === 'ask') {
-      const r = await call(`${base}/requests`, 'POST', f);
+      const r = await call<{ token: string }>(`${base}/requests`, 'POST', f);
       setLink(`${location.origin}/r/${r.token}`);
       await onDone();
       return;

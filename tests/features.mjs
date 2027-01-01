@@ -1,4 +1,4 @@
-// The rest of the features, in a real browser. PART=screen|edit|team. Usage: node tests/features.mjs [address] [screenshot folder]
+// The rest of the features, in a real browser. PART=starts|nomic|screen|edit|team. Usage: node tests/features.mjs [address] [screenshot folder]
 import { chromium } from 'playwright';
 import { mkdirSync, statSync } from 'node:fs';
 const U = process.argv[2] || 'http://localhost:3000',
@@ -106,6 +106,30 @@ const parts = {
       JSON.stringify(d.asks),
     );
   },
+  async nomic() {
+    const a = await page();
+    await a.addInitScript(() => {
+      window.asked = 0;
+      const show = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getDisplayMedia = o => (window.asked++, show(o));
+      navigator.mediaDevices.getUserMedia = async () => {
+        throw new DOMException('none', 'NotFoundError');
+      };
+    });
+    await signup(a, 'Nils Quiet', '/record');
+    await a.waitForURL('**/record');
+    await a.fill('.lobby textarea', 'No microphone');
+    await a.dblclick('.lobby-go button');
+    await a.waitForSelector('[data-stop]', { timeout: 30000 });
+    ok('a double click asks for the screen once', (await a.evaluate(() => window.asked)) === 1);
+    ok('a missing microphone is said, not fatal', await a.locator('text=Recording without your microphone').isVisible());
+    await a.waitForTimeout(1500);
+    await a.screenshot({ path: `${D}/f-nomic.png` });
+    await a.click('[data-stop]');
+    await a.waitForURL('**/v/**', { timeout: 40000 });
+    await a.waitForFunction(() => document.querySelector('video')?.readyState >= 1);
+    ok('a silent recording plays', (await a.evaluate(() => document.querySelector('video').duration)) > 1);
+  },
   async screen() {
     const a = await page();
     await signup(a, 'Sam Lee', '/record');
@@ -122,22 +146,22 @@ const parts = {
     await a.waitForURL('**/v/**', { timeout: 40000 });
     await a.waitForFunction(() => document.querySelector('video')?.readyState >= 1);
     const len = await a.evaluate(() => document.querySelector('video').duration),
-      c = await color(a, 1, 0.3, 0.9),
-      t1 = await a.evaluate(() => {
-        const v = document.querySelector('video'),
-          k = document.createElement('canvas');
-        k.width = 320;
-        k.height = 180;
-        const g = k.getContext('2d');
-        window.pic = async t => {
-          v.currentTime = t;
-          await new Promise(r => {
-            v.onseeked = r;
-          });
-          g.drawImage(v, 0, 0, 320, 180);
-          return [...g.getImageData(0, 0, 320, 180).data];
-        };
-      }); // the test browser supplies a moving test picture instead of a real screen
+      c = await color(a, 1, 0.3, 0.9);
+    await a.evaluate(() => {
+      const v = document.querySelector('video'),
+        k = document.createElement('canvas');
+      k.width = 320;
+      k.height = 180;
+      const g = k.getContext('2d');
+      window.pic = async t => {
+        v.currentTime = t;
+        await new Promise(r => {
+          v.onseeked = r;
+        });
+        g.drawImage(v, 0, 0, 320, 180);
+        return [...g.getImageData(0, 0, 320, 180).data];
+      };
+    }); // the test browser supplies a moving test picture instead of a real screen
     const moved = await a.evaluate(async d => {
       const x = await window.pic(d - 2.2),
         y = await window.pic(d - 1.2);

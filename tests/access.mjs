@@ -138,6 +138,21 @@ ok('pick-one answer works', (await G(`watch/${id}/answers?k=${o.key}`, 'POST', {
 ok('written answer works', (await G(`watch/${id}/answers?k=${o.key}`, 'POST', { ask: ask[1].id, body: 'because' })).s === 200);
 const o2 = (await open(person(), L.token)).j;
 ok('viewers do not see each other’s answers', (await G(`watch/${id}?k=${o2.key}`)).j.answers.length === 0);
+await G(`watch/${id}/answers?k=${o2.key}`, 'POST', { ask: ask[0].id, choice: 'Two' });
+const priya = (await A(`videos/${id}/links`, 'POST', { label: 'Priya' })).j;
+const o3 = (await open(person(), priya.token)).j;
+await G(`watch/${id}/answers?k=${o3.key}`, 'POST', { ask: ask[0].id, choice: 'Two' });
+const votes = (await A(`watch/${id}`)).j.answers.filter(x => x.ask_id === ask[0].id);
+ok('two people without a name count as two', votes.length === 3 && new Set(votes.map(x => x.person)).size === 3, votes);
+ok(
+  'a personal link names its answer',
+  votes.some(x => x.author === 'Priya'),
+  votes,
+);
+ok(
+  'viewers are not told who is who',
+  (await G(`watch/${id}?k=${o3.key}`)).j.answers.every(x => !('person' in x)),
+);
 const pw = (await A(`videos/${id}/links`, 'POST', { label: 'Locked', password: 'open-sesame', ask_name: true })).j;
 ok('password is asked for', (await open(G, pw.token)).j.need === 'password');
 ok('wrong password is refused', (await open(G, pw.token, { password: 'nope' })).s === 401);
@@ -210,6 +225,7 @@ await A(`assets/${e2.asset}/parts/0?k=${e2.key}`, 'PUT', bytes);
 await A(`assets/${e2.asset}/finish?k=${e2.key}`, 'POST', { size: 3000, duration_ms: 4000, width: 640, height: 360, fresh: true });
 ok('new take keeps the same link', (await open(G, L.token)).s === 200 && (await A(`watch/${id}`)).j.video.version === 2);
 ok('other websites cannot send requests', (await A(`videos/${id}`, 'PATCH', { title: 'x' }, { origin: 'https://evil.example' })).s === 403);
+ok('a hidden origin is refused too', (await A(`videos/${id}`, 'PATCH', { title: 'x' }, { origin: 'null' })).s === 403);
 ok('odd ids are handled', (await A("watch/1' or 1=1--")).s === 404);
 const r = await A(`watch/${id}/media`, 'GET', undefined, { range: 'bytes=10-19' });
 ok('ranges are exact', r.s === 206 && r.h.get('content-range') === 'bytes 10-19/3000');

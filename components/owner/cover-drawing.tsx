@@ -1,6 +1,10 @@
 'use client';
 import { useState } from 'react';
+import type { Cover } from '@/lib/edit';
 import type { W } from '../watch/use-watch';
+
+/** The box being drawn, and the corner it started from. */
+type Drag = { ox: number; oy: number; x: number; y: number; w: number; h: number };
 
 /** Drag a box over the picture: it is painted solid when the edit is applied. */
 export function CoverDrawing({
@@ -11,12 +15,12 @@ export function CoverDrawing({
   onDraw,
 }: {
   w: W;
-  covers: any[];
+  covers: Cover[];
   drawing: boolean;
   now: () => number;
-  onDraw: (c: any) => void;
+  onDraw: (c: Cover) => void;
 }) {
-  const [box, setBox] = useState<any>(null);
+  const [box, setBox] = useState<Drag | null>(null);
   const at = (e: React.PointerEvent) => {
     const r = w.video.current!.getBoundingClientRect();
     return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) };

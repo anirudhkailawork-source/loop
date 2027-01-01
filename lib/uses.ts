@@ -1,5 +1,5 @@
-import type { Ask } from './recorder';
-export type Ready = Omit<Ask, 'at_ms'>;
+import type { Question } from './types';
+export type Ready = Omit<Question, 'at_ms'>;
 /** Ready-made starts. Each brings a title and questions that are pinned with one click while recording, and a request to send when you need the video from someone else. */
 export const USES: { id: string; name: string; line: string; title: string; asks: Ready[]; want: { title: string; message: string } }[] = [
   {
